@@ -28,7 +28,7 @@ def load_pokemon_db(
     """
     df = pd.read_csv(csv_path)
     if ffill:
-        df = df.ffill()
+        df[['dex_no', 'name']] = df[['dex_no', 'name']].ffill()
 
     if 'dex_no' in df.columns:
         df = df.rename(columns={'dex_no': 'dex_number'})
