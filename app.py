@@ -1,0 +1,79 @@
+from flask import Flask, render_template, jsonify
+import os
+import threading
+import pandas as pd
+from main import load_pokemon_db, get_pokemon_by_location
+
+app = Flask(__name__)
+
+# Lazy-loaded, file-timestamp-aware cache for the Pokémon database
+_DF_CACHE = {
+    'df': None,               # type: pd.DataFrame | None
+    'csv_path': 'db/pokemon_db.csv',
+    'last_mtime': None        # type: float | None
+}
+_DF_LOCK = threading.Lock()
+
+
+def _get_db_df() -> pd.DataFrame:
+    """Return a cached DataFrame, reloading if the CSV changed on disk.
+
+    - Loads lazily on first access.
+    - Uses os.path.getmtime to detect changes and hot-reload the cache.
+    - Applies forward-fill on load for data completeness.
+    """
+    csv_path = _DF_CACHE['csv_path']
+    try:
+        mtime = os.path.getmtime(csv_path)
+    except OSError:
+        # If file missing or inaccessible, fall back to previous cache if any
+        mtime = None
+
+    with _DF_LOCK:
+        needs_load = (
+            _DF_CACHE['df'] is None or
+            (mtime is not None and _DF_CACHE['last_mtime'] != mtime)
+        )
+        if needs_load:
+            # Load with forward-fill for data completeness
+            df = load_pokemon_db(csv_path=csv_path, ffill=True)
+            _DF_CACHE['df'] = df
+            _DF_CACHE['last_mtime'] = mtime
+        return _DF_CACHE['df']
+
+
+@app.route('/')
+def index():
+    return render_template('index.html')
+
+
+@app.route('/api/locations')
+def get_locations():
+    """Return all unique locations from the database."""
+    df = _get_db_df()
+    locations = df['location'].dropna().unique().tolist()
+    return jsonify(locations)
+
+
+@app.route('/api/pokemon/<location>')
+def get_pokemon(location):
+    """Fetch Pokémon for a given location."""
+    df = _get_db_df()
+    pokemons = get_pokemon_by_location(location, df=df)
+    if pokemons.empty:
+        return jsonify({'error': f'No Pokémon found in {location}'}), 404
+
+    # Convert to list of dicts for JSON serialization
+    result = []
+    for _, row in pokemons.iterrows():
+        result.append({
+            'dex_number': int(row['dex_number']) if pd.notna(row['dex_number']) else None,
+            'name': row['name'],
+            'location': row['location'],
+            'exclusive': (row['exclusive'] if pd.notna(row['exclusive']) and row['exclusive'] in ['FR','LG'] else '')
+        })
+    return jsonify(result)
+
+
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=8000, debug=True)
