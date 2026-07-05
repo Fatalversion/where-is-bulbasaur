@@ -17,10 +17,15 @@ def _handle_database_unavailable(err):
     return jsonify({'error': 'The Pokémon database is currently unavailable.'}), 503
 
 
+# Resolve data paths relative to this file so the app works regardless of the
+# process working directory (e.g. on Vercel's serverless runtime, where CWD is
+# not guaranteed to be the project root).
+_HERE = os.path.dirname(os.path.abspath(__file__))
+
 # Lazy-loaded, file-timestamp-aware cache for the Pokémon database
 _DF_CACHE = {
     'df': None,               # type: pd.DataFrame | None
-    'csv_path': 'db/pokemon_db.csv',
+    'csv_path': os.path.join(_HERE, 'db', 'pokemon_db.csv'),
     'last_mtime': None        # type: float | None
 }
 _DF_LOCK = threading.Lock()
