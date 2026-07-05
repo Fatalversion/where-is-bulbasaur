@@ -1122,7 +1122,7 @@
             dataGlass.innerHTML = `<div class="pad"><p class="prompt">◌ SCANNING<span class="blink">…</span></p></div>`;
 
             const [detail, api] = await Promise.all([
-                fetch(`/api/pokemon/detail/${encodeURIComponent(name)}`).then(r => r.ok ? r.json() : null),
+                fetch(`/api/pokemon/detail?name=${encodeURIComponent(name)}`).then(r => r.ok ? r.json() : null),
                 fetchApi(dex)
             ]);
 
@@ -1291,7 +1291,7 @@
             dataGlass.innerHTML = `<div class="pad"><p class="prompt">◌ LOADING<span class="blink">…</span></p></div>`;
 
             try {
-                const res = await fetch(`/api/pokemon/${encodeURIComponent(location)}`);
+                const res = await fetch(`/api/pokemon?location=${encodeURIComponent(location)}`);
                 if (!res.ok) {
                     dataGlass.innerHTML = `<div class="pad"><p class="error">NO DATA — no Pokémon recorded at ${escapeHtml(location)}.</p></div>`;
                     return;
