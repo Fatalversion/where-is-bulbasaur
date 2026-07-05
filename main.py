@@ -109,4 +109,50 @@ def get_pokemon_by_location(
     return matches
 
 
+def get_pokemon_detail(
+    name: str,
+    df: pd.DataFrame | None = None,
+    csv_path: str = 'db/pokemon_db.csv',
+    ffill: bool = True,
+) -> dict | None:
+    """Aggregate a single Pokémon's record for a summary view.
+
+    Collects the dex number, every real location the Pokémon is found in
+    (with per-version exclusivity), and the first comment/evolution note.
+    The ``Unknown`` sentinel location is excluded.
+
+    Returns ``None`` if the name is not present in the dataset.
+    """
+    if df is None:
+        df = load_pokemon_db(csv_path=csv_path, ffill=ffill)
+
+    rows = df.loc[df['name'] == name]
+    if rows.empty:
+        return None
+
+    dex_series = rows['dex_number'].dropna()
+    dex_val = int(dex_series.iloc[0]) if not dex_series.empty else None
+
+    locations = []
+    seen = set()
+    for _, row in rows.iterrows():
+        loc = row.get('location')
+        if pd.isna(loc) or loc == 'Unknown' or loc in seen:
+            continue
+        seen.add(loc)
+        exclusive = row.get('exclusive')
+        exclusive = exclusive if (pd.notna(exclusive) and exclusive in ('FR', 'LG')) else ''
+        locations.append({'location': loc, 'exclusive': exclusive})
+
+    comment_series = rows['comments'].dropna()
+    comment_val = str(comment_series.iloc[0]) if not comment_series.empty else ''
+
+    return {
+        'dex_number': dex_val,
+        'name': name,
+        'comments': comment_val,
+        'locations': locations,
+    }
+
+
 

@@ -2,7 +2,7 @@ from flask import Flask, render_template, jsonify
 import os
 import threading
 import pandas as pd
-from main import load_pokemon_db, get_pokemon_by_location
+from main import load_pokemon_db, get_pokemon_by_location, get_pokemon_detail
 
 app = Flask(__name__)
 
@@ -73,6 +73,16 @@ def get_pokemon(location):
             'exclusive': (row['exclusive'] if pd.notna(row['exclusive']) and row['exclusive'] in ['FR','LG'] else '')
         })
     return jsonify(result)
+
+
+@app.route('/api/pokemon/detail/<name>')
+def get_pokemon_summary(name):
+    """Return an aggregated summary for a single Pokémon by name."""
+    df = _get_db_df()
+    detail = get_pokemon_detail(name, df=df)
+    if detail is None:
+        return jsonify({'error': f'No data found for {name}'}), 404
+    return jsonify(detail)
 
 
 if __name__ == '__main__':
