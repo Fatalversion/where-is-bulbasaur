@@ -5,7 +5,7 @@ built around the **Pokémon FireRed & LeafGreen** encounter data.
 
 > **Why I made this:** I built this as a personal guide for myself — a quick way
 > to look up where every Pokémon can be found and how to catch it, so I can
-> complete the **LeafGreen Pokédex** when it comes to the Nintendo Switch.
+> complete the **LeafGreen Pokédex** when it came to the Nintendo Switch.
 
 ## What it does
 
