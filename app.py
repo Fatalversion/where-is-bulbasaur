@@ -6,6 +6,17 @@ from main import load_pokemon_db, get_pokemon_by_location, get_pokemon_detail
 
 app = Flask(__name__)
 
+
+class DatabaseUnavailable(RuntimeError):
+    """Raised when the Pokémon database cannot be loaded and no cache exists."""
+
+
+@app.errorhandler(DatabaseUnavailable)
+def _handle_database_unavailable(err):
+    """Return a controlled 503 instead of a 500 stack trace when the DB is gone."""
+    return jsonify({'error': 'The Pokémon database is currently unavailable.'}), 503
+
+
 # Lazy-loaded, file-timestamp-aware cache for the Pokémon database
 _DF_CACHE = {
     'df': None,               # type: pd.DataFrame | None
@@ -35,8 +46,16 @@ def _get_db_df() -> pd.DataFrame:
             (mtime is not None and _DF_CACHE['last_mtime'] != mtime)
         )
         if needs_load:
-            # Load with forward-fill for data completeness
-            df = load_pokemon_db(csv_path=csv_path, ffill=True)
+            try:
+                # Load with forward-fill for data completeness
+                df = load_pokemon_db(csv_path=csv_path, ffill=True)
+            except OSError:
+                # File missing or unreadable. Honour the documented fallback:
+                # serve the last good cache if we have one, otherwise signal
+                # unavailability with a controlled 503 (not a 500 stack trace).
+                if _DF_CACHE['df'] is not None:
+                    return _DF_CACHE['df']
+                raise DatabaseUnavailable(csv_path)
             _DF_CACHE['df'] = df
             _DF_CACHE['last_mtime'] = mtime
         return _DF_CACHE['df']
@@ -60,6 +79,11 @@ def get_pokemon(location):
     """Fetch Pokémon for a given location."""
     df = _get_db_df()
     pokemons = get_pokemon_by_location(location, df=df)
+    # Drop rows with no name (e.g. a leading blank row that forward-fill
+    # cannot backfill). They are not real Pokémon and would otherwise be
+    # serialized as the bare token `NaN`, which is invalid JSON and breaks
+    # the browser's response.json().
+    pokemons = pokemons[pokemons['name'].notna()]
     if pokemons.empty:
         return jsonify({'error': f'No Pokémon found in {location}'}), 404
 
@@ -68,7 +92,7 @@ def get_pokemon(location):
     for _, row in pokemons.iterrows():
         result.append({
             'dex_number': int(row['dex_number']) if pd.notna(row['dex_number']) else None,
-            'name': row['name'],
+            'name': row['name'] if pd.notna(row['name']) else None,
             'location': row['location'],
             'exclusive': (row['exclusive'] if pd.notna(row['exclusive']) and row['exclusive'] in ['FR','LG'] else '')
         })
