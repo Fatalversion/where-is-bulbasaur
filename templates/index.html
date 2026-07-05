@@ -4,518 +4,760 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Where is Bulbasaur?</title>
+    <title>Where is Bulbasaur? — A Field Guide to Kanto</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,900;1,9..144,400;1,9..144,600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap"
+        rel="stylesheet">
+
     <style>
+        :root {
+            /* Type */
+            --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+            --font-body: "Newsreader", Georgia, "Times New Roman", serif;
+
+            /* Major-third scale (1.250) */
+            --fs-xs: 0.64rem;
+            --fs-sm: 0.8rem;
+            --fs-base: 1rem;
+            --fs-md: 1.25rem;
+            --fs-lg: 1.563rem;
+            --fs-xl: 1.953rem;
+            --fs-2xl: 2.441rem;
+            --fs-3xl: 3.052rem;
+            --fs-4xl: 3.815rem;
+            --fs-hero: clamp(3.2rem, 8vw, 6.5rem);
+
+            /* Paper + ink */
+            --paper: #faf7f2;
+            --paper-2: #f2ece0;
+            --paper-3: #ebe3d4;
+            --ink: #221d15;
+            --ink-soft: #4a4235;
+            --ink-muted: #776c58;
+            --rule: #d8ceba;
+            --rule-soft: #e6ddcc;
+
+            /* One sharp accent + functional legend hues */
+            --mark: #2e5d3a;
+            --mark-wash: rgba(46, 93, 58, 0.14);
+            --mark-wash-strong: rgba(46, 93, 58, 0.30);
+            --firered: #b0402a;
+            --leafgreen: #2e5d3a;
+        }
+
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
 
+        html {
+            -webkit-font-smoothing: antialiased;
+            text-rendering: optimizeLegibility;
+        }
+
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: var(--font-body);
+            font-size: var(--fs-base);
+            line-height: 1.6;
+            color: var(--ink);
+            background-color: var(--paper);
             min-height: 100vh;
-            padding: 20px;
+            position: relative;
+        }
+
+        /* Faint paper grain — texture, not gradient */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.04;
+            mix-blend-mode: multiply;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+
+        .page {
+            position: relative;
+            z-index: 1;
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: clamp(2rem, 5vw, 5rem) clamp(1.25rem, 5vw, 4.5rem) 4rem;
+        }
+
+        /* ————— Masthead ————— */
+        .masthead {
+            border-bottom: 1px solid var(--ink);
+            padding-bottom: clamp(1.5rem, 3vw, 2.5rem);
+            margin-bottom: clamp(2rem, 4vw, 3.5rem);
+        }
+
+        .kicker {
+            font-family: var(--font-body);
+            font-size: var(--fs-sm);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.18em;
+            color: var(--mark);
+        }
+
+        .masthead__kicker {
+            margin-bottom: clamp(0.75rem, 2vw, 1.25rem);
+        }
+
+        .masthead__title {
+            font-family: var(--font-display);
+            font-optical-sizing: auto;
+            font-weight: 900;
+            font-size: var(--fs-hero);
+            line-height: 0.94;
+            letter-spacing: -0.025em;
+            color: var(--ink);
+        }
+
+        .masthead__title em {
+            font-style: italic;
+            font-weight: 600;
+            color: var(--mark);
+        }
+
+        .masthead__dek {
+            font-size: clamp(var(--fs-md), 2vw, var(--fs-lg));
+            line-height: 1.4;
+            color: var(--ink-soft);
+            max-width: 34ch;
+            margin-top: clamp(1rem, 2vw, 1.5rem);
+            font-style: italic;
+        }
+
+        .masthead__meta {
             display: flex;
-            justify-content: center;
-            align-items: center;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 0.75rem;
+            margin-top: clamp(1.25rem, 2.5vw, 2rem);
+            font-size: var(--fs-xs);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.16em;
+            color: var(--ink-muted);
         }
 
-        .container {
-            background: white;
-            border-radius: 16px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-            max-width: 1200px;
-            width: 100%;
-            padding: 30px;
+        .masthead__meta .dot {
+            color: var(--rule);
+            letter-spacing: 0;
         }
 
-        h1 {
-            text-align: center;
-            margin-bottom: 30px;
-            color: #333;
-            font-size: 2.5em;
-        }
-
+        /* ————— Content grid ————— */
         .content {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 30px;
+            grid-template-columns: 1.35fr 1fr;
+            gap: clamp(2rem, 4vw, 4rem);
             align-items: start;
         }
 
-        @media (max-width: 768px) {
+        @media (max-width: 900px) {
             .content {
                 grid-template-columns: 1fr;
             }
         }
 
-        .map-section {
+        /* ————— Map plate ————— */
+        .plate {
             position: relative;
-            display: inline-block;
-            width: 100%;
         }
 
-        svg {
+        .plate__frame {
+            border: 1px solid var(--ink);
+            padding: clamp(0.75rem, 1.5vw, 1.25rem);
+            background: var(--paper-2);
+            box-shadow: 0 1px 0 var(--rule), 0 30px 60px -40px rgba(34, 29, 21, 0.4);
+        }
+
+        svg#map {
+            display: block;
             width: 100%;
             height: auto;
-            border: 3px solid #ddd;
-            border-radius: 8px;
-            background: #f9f9f9;
+            background: var(--paper);
+            border: 1px solid var(--rule);
         }
 
-        .region {
-            cursor: pointer;
-            opacity: 0.6;
-            transition: all 0.3s ease;
-            fill: transparent;
+        /* Treat the game map as a printed plate: white bleeds to paper,
+           colours warm and settle into the editorial palette. */
+        svg#map image {
+            mix-blend-mode: multiply;
+            filter: saturate(0.82) contrast(0.96) brightness(1.03) sepia(0.12);
         }
 
-        .region:hover {
-            opacity: 1;
-            filter: drop-shadow(0 0 8px rgba(0, 0, 0, 0.3));
-        }
-
-        .region.active {
-            opacity: 1 !important;
-            fill: rgb(255, 0, 0) !important;
-            /* light red overlay when active */
-            filter: drop-shadow(0 0 12px #ff0000) !important;
-            animation: pulse 1s infinite;
-        }
-
-        @keyframes pulse {
-            0% {
-                fill-opacity: 0;
-            }
-
-            50% {
-                fill-opacity: 1;
-            }
-
-            100% {
-                fill-opacity: 0;
-            }
-        }
-
-        .region-label {
-            font-size: 12px;
-            font-weight: bold;
-            pointer-events: none;
-        }
-
-        .results-section {
-            background: #f5f5f5;
-            border-radius: 8px;
-            padding: 20px;
-            min-height: 400px;
-            max-height: 600px;
-            overflow-y: auto;
-        }
-
-        .results-section h2 {
-            color: #333;
-            margin-bottom: 15px;
-            font-size: 1.3em;
-        }
-
-        .pokemon-list {
-            list-style: none;
-        }
-
-        .pokemon-item {
-            background: white;
-            border-left: 4px solid #667eea;
-            padding: 12px;
-            margin-bottom: 10px;
-            border-radius: 4px;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-        }
-
-        .pokemon-item strong {
-            color: #667eea;
-        }
-
-        .pokemon-number {
-            background: #667eea;
-            color: white;
-            padding: 2px 8px;
-            border-radius: 4px;
-            font-size: 0.85em;
-            font-weight: bold;
-            margin-right: 8px;
-        }
-
-        .pokemon-comments {
-            font-size: 0.9em;
-            color: #666;
-            margin-top: 5px;
+        .plate__caption {
+            display: flex;
+            align-items: baseline;
+            gap: 0.85rem;
+            margin-top: 0.9rem;
+            font-size: var(--fs-sm);
+            color: var(--ink-muted);
             font-style: italic;
         }
 
-        .no-selection {
-            color: #999;
-            text-align: center;
-            padding: 40px 20px;
+        .plate__no {
+            font-family: var(--font-body);
+            font-style: normal;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            font-size: var(--fs-xs);
+            color: var(--ink);
+            white-space: nowrap;
+            border: 1px solid var(--ink);
+            padding: 0.2em 0.6em;
         }
 
-        .error {
-            background: #ffebee;
-            color: #c62828;
-            padding: 12px;
-            border-radius: 4px;
-            margin-bottom: 10px;
+        /* Region hotspots on the map */
+        .region {
+            fill: transparent;
+            stroke: transparent;
+            stroke-width: 1.5;
+            cursor: pointer;
+            transition: fill 0.25s ease, stroke 0.25s ease, filter 0.25s ease;
         }
 
-        .loading {
-            text-align: center;
-            padding: 20px;
-            color: #999;
+        .region:hover {
+            fill: var(--mark-wash);
+            stroke: var(--mark);
         }
 
-        /* SVG info panel styles */
-        .panel-rect {
-            fill: #f5f5f5;
-            stroke: #ddd;
+        .region:focus-visible {
+            outline: none;
+            fill: var(--mark-wash);
+            stroke: var(--mark);
             stroke-width: 2;
-            filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.12));
+            stroke-dasharray: 3 2;
         }
 
-        .svg-panel-content {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-            padding: 8px;
-            box-sizing: border-box;
-            height: 100%;
-            overflow: auto;
-            color: #333;
+        .region.active {
+            fill: var(--mark-wash-strong);
+            stroke: var(--mark);
+            stroke-width: 2;
+            filter: drop-shadow(0 0 5px rgba(46, 93, 58, 0.55));
         }
 
-        .svg-panel-content h2 {
-            font-size: 1.1em;
-            margin-bottom: 8px
+        /* ————— Survey (results) panel ————— */
+        .survey {
+            position: sticky;
+            top: 1.5rem;
+        }
+
+        @media (max-width: 900px) {
+            .survey {
+                position: static;
+            }
+        }
+
+        .survey__head {
+            border-bottom: 1px solid var(--ink);
+            padding-bottom: 0.9rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .survey__kicker {
+            margin-bottom: 0.5rem;
+        }
+
+        .survey__title {
+            font-family: var(--font-display);
+            font-optical-sizing: auto;
+            font-weight: 600;
+            font-size: var(--fs-2xl);
+            line-height: 1.05;
+            letter-spacing: -0.015em;
+            color: var(--ink);
+        }
+
+        .survey__count {
+            margin-top: 0.5rem;
+            font-size: var(--fs-xs);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.16em;
+            color: var(--ink-muted);
+        }
+
+        .survey__body {
+            min-height: 320px;
+        }
+
+        /* Field-guide entries */
+        .entries {
+            list-style: none;
+        }
+
+        .entry {
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            align-items: baseline;
+            gap: 0.4rem 1rem;
+            padding: 0.85rem 0;
+            border-bottom: 1px solid var(--rule-soft);
+        }
+
+        .entry:first-child {
+            padding-top: 0.25rem;
+        }
+
+        .entry__no {
+            font-family: var(--font-body);
+            font-weight: 500;
+            font-variant-numeric: tabular-nums;
+            font-feature-settings: "tnum" 1;
+            letter-spacing: 0.06em;
+            font-size: var(--fs-sm);
+            color: var(--ink-muted);
+            white-space: nowrap;
+        }
+
+        .entry__name {
+            font-family: var(--font-display);
+            font-optical-sizing: auto;
+            font-weight: 500;
+            font-size: var(--fs-md);
+            line-height: 1.2;
+            color: var(--ink);
+        }
+
+        .entry__tag {
+            font-family: var(--font-body);
+            font-size: var(--fs-xs);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            white-space: nowrap;
+            padding: 0.2em 0.55em;
+            border: 1px solid currentColor;
+        }
+
+        .entry__tag--fr {
+            color: var(--firered);
+        }
+
+        .entry__tag--lg {
+            color: var(--leafgreen);
+        }
+
+        /* States */
+        .prose-empty,
+        .prose-loading {
+            font-family: var(--font-body);
+            font-style: italic;
+            font-size: var(--fs-md);
+            line-height: 1.5;
+            color: var(--ink-muted);
+            max-width: 30ch;
+            padding: 1.5rem 0;
+        }
+
+        .prose-error {
+            font-family: var(--font-body);
+            font-style: italic;
+            font-size: var(--fs-md);
+            color: var(--ink-soft);
+            padding: 1.25rem 0 1.25rem 1.1rem;
+            border-left: 2px solid var(--firered);
+            margin-top: 0.5rem;
+        }
+
+        /* ————— Colophon ————— */
+        .colophon {
+            margin-top: clamp(2.5rem, 5vw, 4.5rem);
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--rule);
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 1.25rem;
+            align-items: start;
+            max-width: 62ch;
+        }
+
+        .colophon__mark {
+            font-size: var(--fs-xs);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.16em;
+            color: var(--mark);
+            white-space: nowrap;
+            padding-top: 0.15rem;
+        }
+
+        .colophon p {
+            font-size: var(--fs-sm);
+            line-height: 1.6;
+            color: var(--ink-muted);
+            font-style: italic;
+        }
+
+        /* ————— Load reveal ————— */
+        .reveal {
+            opacity: 0;
+            transform: translateY(14px);
+            transition: opacity 0.7s ease, transform 0.7s ease;
+        }
+
+        .reveal.is-in {
+            opacity: 1;
+            transform: none;
+        }
+
+        .reveal--2 {
+            transition-delay: 0.1s;
+        }
+
+        .reveal--3 {
+            transition-delay: 0.2s;
+        }
+
+        .entries,
+        .prose-empty,
+        .prose-loading,
+        .prose-error {
+            animation: rise 0.45s ease both;
+        }
+
+        @keyframes rise {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            .reveal,
+            .reveal.is-in,
+            .entries,
+            .prose-empty,
+            .prose-loading,
+            .prose-error,
+            .region {
+                animation: none !important;
+                transition: none !important;
+                transform: none !important;
+                opacity: 1 !important;
+            }
         }
     </style>
 </head>
 
 <body>
-    <div class="container">
-        <h1>🔍 Where is Bulbasaur?</h1>
+    <div class="page">
+        <header class="masthead reveal">
+            <p class="kicker masthead__kicker">A Field Guide to the Kanto Region</p>
+            <h1 class="masthead__title">Where is <em>Bulbasaur</em>?</h1>
+            <p class="masthead__dek">An interactive survey of wild Pokémon across Kanto, compiled from
+                the FireRed &amp; LeafGreen Pokédex.</p>
+            <div class="masthead__meta">
+                <span>Generation III</span>
+                <span class="dot">·</span>
+                <span>151 Species</span>
+                <span class="dot">·</span>
+                <span id="locale-count">Surveying locales…</span>
+            </div>
+        </header>
 
         <div class="content">
-            <div class="map-section">
-                <svg id="map" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid meet">
-                    <!-- map image should be placed in static/map.png; adjust width/height as needed -->
-                    <image href="/static/Kanto.png" x="0" y="0" width="800" height="600" />
+            <figure class="plate reveal reveal--2">
+                <div class="plate__frame">
+                    <svg id="map" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid meet"
+                        role="group" aria-label="Map of the Kanto region — select a locale">
+                        <image href="/static/Kanto.png" x="0" y="0" width="800" height="600" />
 
-                    <!-- Pallet Town -->
-                    <rect x="127" y="403" width="20" height="20" class="region" data-location="Pallet Town" rx="5"
-                        ry="5" />
-
-                    <!-- Route 1 -->
-                    <rect x="127" y="353" width="20" height="45" class="region" data-location="Route 1" stroke-width="0"
-                        rx="5" ry="5" />
-
-                    <!-- Viridian City -->
-                    <rect x="127" y="327" width="20" height="20" class="region" data-location="Viridian City" rx="5"
-                        ry="5" />
-
-                    <!-- Route 2 -->
-                    <rect x="127" y="300" width="20" height="23" class="region" data-location="Route 2" rx="5" ry="5" />
-
-                    <!-- Diglett's Cave -->
-                    <rect x="131" y="256" width="13" height="13" class="region" data-location="Diglett's Cave" rx="5"
-                        ry="5" />
-
-                    <!-- Diglett's Cave -->
-                    <rect x="406" y="356" width="13" height="13" class="region" data-location="Diglett's Cave" rx="5"
-                        ry="5" />
-
-                    <!-- Viridian Forest -->
-                    <rect x="131" y="281" width="13" height="13" class="region" data-location="Viridian Forest" rx="5"
-                        ry="5" />
-
-                    <!-- Pewter City -->
-                    <rect x="127" y="227" width="20" height="20" class="region" data-location="Pewter City" rx="5"
-                        ry="5" />
-
-                    <!-- Route 3 -->
-                    <rect x="152" y="227.5" width="96" height="20" class="region" data-location="Route 3" rx="5"
-                        ry="5" />
-
-                    <!-- Mt. Moon -->
-                    <rect x="256" y="206" width="13" height="13" class="region" data-location="Mt. Moon" rx="5"
-                        ry="5" />
-
-                    <!-- Route 4 -->
-                    <rect x="276" y="202.5" width="96" height="20" class="region" data-location="Route 4" rx="5"
-                        ry="5" />
-
-                    <!-- Cerulean City -->
-                    <rect x="377.3" y="202.2" width="20" height="20" class="region" data-location="Cerulean City" rx="5"
-                        ry="5" />
-
-                    <!-- Cerulean Cave -->
-                    <rect x="387.3" y="212.2" width="13" height="13" class="region" data-location="Cerulean Cave" rx="5"
-                        ry="5" />
-
-                    <!-- Route 24 -->
-                    <rect x="377.3" y="174.2" width="20" height="23" class="region" data-location="Route 24" rx="5"
-                        ry="5" />
-
-                    <!-- Route 25 -->
-                    <rect x="377.3" y="152.2" width="70" height="20" class="region" data-location="Route 25" rx="5"
-                        ry="5" />
-
-                    <!-- Route 9 -->
-                    <rect x="405.3" y="202.2" width="70" height="20" class="region" data-location="Route 9" rx="5"
-                        ry="5" />
-
-                    <!-- Route 10 -->
-                    <rect x="477.6" y="249.4" width="20" height="23.3" class="region" data-location="Route 10" rx="5"
-                        ry="5" />
-
-                    <!-- Power Plant -->
-                    <rect x="481.5" y="230.9" width="13" height="13" class="region" data-location="Power Plant" rx="5"
-                        ry="5" />
-
-                    <!-- Rock Tunnel -->
-                    <rect x="481.5" y="205.9" width="13" height="13" class="region" data-location="Rock Tunnel" rx="5"
-                        ry="5" />
-
-                    <!-- Lavender Town -->
-                    <rect x="477.6" y="277.4" width="20" height="20" class="region" data-location="Lavender Town" rx="5"
-                        ry="5" />
-
-                    <!-- Pokémon Tower -->
-                    <rect x="487.5" y="287.1" width="13" height="13" class="region" data-location="Pokémon Tower" rx="5"
-                        ry="5" />
-
-                    <!-- Route 8 -->
-                    <rect x="403.3" y="277.4" width="70" height="20" class="region" data-location="Route 8" rx="5"
-                        ry="5" />
-
-                    <!-- Saffron City -->
-                    <rect x="377.3" y="277.4" width="20" height="20" class="region" data-location="Saffron City" rx="5"
-                        ry="5" />
-
-                    <!-- Route 5 -->
-                    <rect x="377.3" y="230.4" width="20" height="42.5" class="region" data-location="Route 5" rx="5"
-                        ry="5" />
-
-                    <!-- Route 7 -->
-                    <rect x="327.3" y="277.4" width="45.8" height="20" class="region" data-location="Route 7" rx="5"
-                        ry="5" />
-
-                    <!-- Route 6 -->
-                    <rect x="377.3" y="303" width="20" height="45" class="region" data-location="Route 6" rx="5"
-                        ry="5" />
-
-                    <!-- Celadon City -->
-                    <rect x="302.3" y="277.4" width="20" height="20" class="region" data-location="Celadon City" rx="5"
-                        ry="5" />
-
-                    <!-- Vermilion City -->
-                    <rect x="377.3" y="352.5" width="20" height="20" class="region" data-location="Vermilion City"
-                        rx="5" ry="5" />
-
-                    <!-- Route 11 -->
-                    <rect x="425.3" y="352.5" width="50" height="20" class="region" data-location="Route 11" rx="5"
-                        ry="5" />
-
-                    <!-- Route 12 -->
-                    <rect x="477.9" y="305.9" width="20" height="94.5" class="region" data-location="Route 12" rx="5"
-                        ry="5" />
-
-                    <!-- Route 13 -->
-                    <rect x="425.3" y="402" width="72" height="20" class="region" data-location="Route 13" rx="5"
-                        ry="5" />
-
-                    <!-- Route 14 -->
-                    <rect x="402.5" y="402" width="20" height="45" class="region" data-location="Route 14" rx="5"
-                        ry="5" />
-
-                    <!-- Route 15 -->
-                    <rect x="355.3" y="427" width="45" height="20" class="region" data-location="Route 15" rx="5"
-                        ry="5" />
-
-                    <!-- Fuchsia City -->
-                    <rect x="327.5" y="427" width="20" height="20" class="region" data-location="Fuchsia City" rx="5"
-                        ry="5" />
-
-                    <!-- Safari Zone -->
-                    <rect x="337.5" y="437" width="13" height="13" class="region" data-location="Safari Zone" rx="5"
-                        ry="5" />
-
-                    <!-- Route 18 -->
-                    <rect x="202.3" y="427" width="120" height="20" class="region" data-location="Route 18" rx="5"
-                        ry="5" />
-
-                    <!-- Route 17 -->
-                    <rect x="202.3" y="299" width="20" height="126" class="region" data-location="Route 17" rx="5"
-                        ry="5" />
-
-                    <!-- Route 16 -->
-                    <rect x="202.3" y="277.4" width="95" height="20" class="region" data-location="Route 16" rx="5"
-                        ry="5" />
-
-                    <!-- Route 19 -->
-                    <rect x="327.5" y="455" width="20" height="43" class="region" data-location="Route 19" rx="5"
-                        ry="5" />
-
-                    <!-- Route 20 -->
-                    <rect x="155.5" y="477.5" width="169" height="20" class="region" data-location="Route 20" rx="5"
-                        ry="5" />
-
-                    <!-- Seafoam Islands -->
-                    <rect x="231" y="480.5" width="13" height="13" class="region" data-location="Seafoam Islands" rx="5"
-                        ry="5" />
-
-                    <!-- Cinnabar Island -->
-                    <rect x="127.5" y="477.5" width="20" height="20" class="region" data-location="Cinnabar Island"
-                        rx="5" ry="5" />
-
-                    <!-- Pokémon Mansion -->
-                    <rect x="137.5" y="487.5" width="13" height="13" class="region" data-location="Pokémon Mansion"
-                        rx="5" ry="5" />
-
-                    <!-- Route 21 -->
-                    <rect x="127.5" y="428" width="20" height="45" class="region" data-location="Route 21" rx="5"
-                        ry="5" />
-
-                    <!-- Route 22 -->
-                    <rect x="77" y="327" width="45" height="20" class="region" data-location="Route 22" rx="5" ry="5" />
-
-                    <!-- Route 23 -->
-                    <rect x="77" y="226" width="20" height="100" class="region" data-location="Route 23" rx="5"
-                        ry="5" />
-
-                    <!-- Victory Road -->
-                    <rect x="81" y="231" width="13" height="13" class="region" data-location="Victory Road" rx="5"
-                        ry="5" />
-
-                    <!-- Indigo Plateau -->
-                    <rect x="77" y="202" width="20" height="20" class="region" data-location="Indigo Plateau" rx="5"
-                        ry="5" />
-
-                    <!-- SVG-native info panel (scales with the map) -->
-                    <!-- <g id="info-panel" aria-hidden="false">
-                        <rect x="560" y="40" width="220" height="380" rx="8" ry="8" class="panel-rect" />
-                        <foreignObject x="566" y="46" width="208" height="368">
-                            <div xmlns="http://www.w3.org/1999/xhtml" id="svg-results-wrapper"
-                                class="svg-panel-content">
-                                <h2 id="svg-location-title">Click a location on the map</h2>
-                                <div id="svg-results" class="no-selection">👆 Select a location to see what Pokémon are
-                                    available there</div>
-                            </div>
-                        </foreignObject>
-                    </g> -->
-
-                </svg>
-            </div>
-
-            <div class="results-section">
-                <h2 id="location-title">Click a location on the map</h2>
-                <div id="results" class="no-selection">
-                    👆 Select a location to see what Pokémon are available there
+                        <!-- Pallet Town -->
+                        <rect x="127" y="403" width="20" height="20" class="region" data-location="Pallet Town" rx="5"
+                            ry="5" />
+                        <!-- Route 1 -->
+                        <rect x="127" y="353" width="20" height="45" class="region" data-location="Route 1" rx="5"
+                            ry="5" />
+                        <!-- Viridian City -->
+                        <rect x="127" y="327" width="20" height="20" class="region" data-location="Viridian City" rx="5"
+                            ry="5" />
+                        <!-- Route 2 -->
+                        <rect x="127" y="300" width="20" height="23" class="region" data-location="Route 2" rx="5"
+                            ry="5" />
+                        <!-- Diglett's Cave -->
+                        <rect x="131" y="256" width="13" height="13" class="region" data-location="Diglett's Cave" rx="5"
+                            ry="5" />
+                        <!-- Diglett's Cave -->
+                        <rect x="406" y="356" width="13" height="13" class="region" data-location="Diglett's Cave" rx="5"
+                            ry="5" />
+                        <!-- Viridian Forest -->
+                        <rect x="131" y="281" width="13" height="13" class="region" data-location="Viridian Forest"
+                            rx="5" ry="5" />
+                        <!-- Pewter City -->
+                        <rect x="127" y="227" width="20" height="20" class="region" data-location="Pewter City" rx="5"
+                            ry="5" />
+                        <!-- Route 3 -->
+                        <rect x="152" y="227.5" width="96" height="20" class="region" data-location="Route 3" rx="5"
+                            ry="5" />
+                        <!-- Mt. Moon -->
+                        <rect x="256" y="206" width="13" height="13" class="region" data-location="Mt. Moon" rx="5"
+                            ry="5" />
+                        <!-- Route 4 -->
+                        <rect x="276" y="202.5" width="96" height="20" class="region" data-location="Route 4" rx="5"
+                            ry="5" />
+                        <!-- Cerulean City -->
+                        <rect x="377.3" y="202.2" width="20" height="20" class="region" data-location="Cerulean City"
+                            rx="5" ry="5" />
+                        <!-- Cerulean Cave -->
+                        <rect x="387.3" y="212.2" width="13" height="13" class="region" data-location="Cerulean Cave"
+                            rx="5" ry="5" />
+                        <!-- Route 24 -->
+                        <rect x="377.3" y="174.2" width="20" height="23" class="region" data-location="Route 24" rx="5"
+                            ry="5" />
+                        <!-- Route 25 -->
+                        <rect x="377.3" y="152.2" width="70" height="20" class="region" data-location="Route 25" rx="5"
+                            ry="5" />
+                        <!-- Route 9 -->
+                        <rect x="405.3" y="202.2" width="70" height="20" class="region" data-location="Route 9" rx="5"
+                            ry="5" />
+                        <!-- Route 10 -->
+                        <rect x="477.6" y="249.4" width="20" height="23.3" class="region" data-location="Route 10" rx="5"
+                            ry="5" />
+                        <!-- Power Plant -->
+                        <rect x="481.5" y="230.9" width="13" height="13" class="region" data-location="Power Plant"
+                            rx="5" ry="5" />
+                        <!-- Rock Tunnel -->
+                        <rect x="481.5" y="205.9" width="13" height="13" class="region" data-location="Rock Tunnel"
+                            rx="5" ry="5" />
+                        <!-- Lavender Town -->
+                        <rect x="477.6" y="277.4" width="20" height="20" class="region" data-location="Lavender Town"
+                            rx="5" ry="5" />
+                        <!-- Pokémon Tower -->
+                        <rect x="487.5" y="287.1" width="13" height="13" class="region" data-location="Pokémon Tower"
+                            rx="5" ry="5" />
+                        <!-- Route 8 -->
+                        <rect x="403.3" y="277.4" width="70" height="20" class="region" data-location="Route 8" rx="5"
+                            ry="5" />
+                        <!-- Saffron City -->
+                        <rect x="377.3" y="277.4" width="20" height="20" class="region" data-location="Saffron City"
+                            rx="5" ry="5" />
+                        <!-- Route 5 -->
+                        <rect x="377.3" y="230.4" width="20" height="42.5" class="region" data-location="Route 5" rx="5"
+                            ry="5" />
+                        <!-- Route 7 -->
+                        <rect x="327.3" y="277.4" width="45.8" height="20" class="region" data-location="Route 7" rx="5"
+                            ry="5" />
+                        <!-- Route 6 -->
+                        <rect x="377.3" y="303" width="20" height="45" class="region" data-location="Route 6" rx="5"
+                            ry="5" />
+                        <!-- Celadon City -->
+                        <rect x="302.3" y="277.4" width="20" height="20" class="region" data-location="Celadon City"
+                            rx="5" ry="5" />
+                        <!-- Vermilion City -->
+                        <rect x="377.3" y="352.5" width="20" height="20" class="region" data-location="Vermilion City"
+                            rx="5" ry="5" />
+                        <!-- Route 11 -->
+                        <rect x="425.3" y="352.5" width="50" height="20" class="region" data-location="Route 11" rx="5"
+                            ry="5" />
+                        <!-- Route 12 -->
+                        <rect x="477.9" y="305.9" width="20" height="94.5" class="region" data-location="Route 12" rx="5"
+                            ry="5" />
+                        <!-- Route 13 -->
+                        <rect x="425.3" y="402" width="72" height="20" class="region" data-location="Route 13" rx="5"
+                            ry="5" />
+                        <!-- Route 14 -->
+                        <rect x="402.5" y="402" width="20" height="45" class="region" data-location="Route 14" rx="5"
+                            ry="5" />
+                        <!-- Route 15 -->
+                        <rect x="355.3" y="427" width="45" height="20" class="region" data-location="Route 15" rx="5"
+                            ry="5" />
+                        <!-- Fuchsia City -->
+                        <rect x="327.5" y="427" width="20" height="20" class="region" data-location="Fuchsia City" rx="5"
+                            ry="5" />
+                        <!-- Safari Zone -->
+                        <rect x="337.5" y="437" width="13" height="13" class="region" data-location="Safari Zone" rx="5"
+                            ry="5" />
+                        <!-- Route 18 -->
+                        <rect x="202.3" y="427" width="120" height="20" class="region" data-location="Route 18" rx="5"
+                            ry="5" />
+                        <!-- Route 17 -->
+                        <rect x="202.3" y="299" width="20" height="126" class="region" data-location="Route 17" rx="5"
+                            ry="5" />
+                        <!-- Route 16 -->
+                        <rect x="202.3" y="277.4" width="95" height="20" class="region" data-location="Route 16" rx="5"
+                            ry="5" />
+                        <!-- Route 19 -->
+                        <rect x="327.5" y="455" width="20" height="43" class="region" data-location="Route 19" rx="5"
+                            ry="5" />
+                        <!-- Route 20 -->
+                        <rect x="155.5" y="477.5" width="169" height="20" class="region" data-location="Route 20" rx="5"
+                            ry="5" />
+                        <!-- Seafoam Islands -->
+                        <rect x="231" y="480.5" width="13" height="13" class="region" data-location="Seafoam Islands"
+                            rx="5" ry="5" />
+                        <!-- Cinnabar Island -->
+                        <rect x="127.5" y="477.5" width="20" height="20" class="region" data-location="Cinnabar Island"
+                            rx="5" ry="5" />
+                        <!-- Pokémon Mansion -->
+                        <rect x="137.5" y="487.5" width="13" height="13" class="region" data-location="Pokémon Mansion"
+                            rx="5" ry="5" />
+                        <!-- Route 21 -->
+                        <rect x="127.5" y="428" width="20" height="45" class="region" data-location="Route 21" rx="5"
+                            ry="5" />
+                        <!-- Route 22 -->
+                        <rect x="77" y="327" width="45" height="20" class="region" data-location="Route 22" rx="5"
+                            ry="5" />
+                        <!-- Route 23 -->
+                        <rect x="77" y="226" width="20" height="100" class="region" data-location="Route 23" rx="5"
+                            ry="5" />
+                        <!-- Victory Road -->
+                        <rect x="81" y="231" width="13" height="13" class="region" data-location="Victory Road" rx="5"
+                            ry="5" />
+                        <!-- Indigo Plateau -->
+                        <rect x="77" y="202" width="20" height="20" class="region" data-location="Indigo Plateau" rx="5"
+                            ry="5" />
+                    </svg>
                 </div>
-            </div>
+                <figcaption class="plate__caption">
+                    <span class="plate__no">Plate I</span>
+                    <span>The Kanto Region — select a locale to survey its wild Pokémon.</span>
+                </figcaption>
+            </figure>
+
+            <section class="survey reveal reveal--3" aria-live="polite">
+                <header class="survey__head">
+                    <p class="kicker survey__kicker">The Survey</p>
+                    <h2 class="survey__title" id="location-title">Choose a locale</h2>
+                    <p class="survey__count" id="survey-count"></p>
+                </header>
+                <div class="survey__body" id="results">
+                    <p class="prose-empty">Select a locale on the plate to reveal which Pokémon have been
+                        recorded there.</p>
+                </div>
+            </section>
         </div>
+
+        <footer class="colophon">
+            <span class="colophon__mark">Field Notes</span>
+            <p>The three starters — Bulbasaur, Charmander and Squirtle — are issued by Professor Oak in
+                Pallet Town and are catalogued under “Unknown,” so they do not appear on the plate. Only
+                wild encounters are surveyed here.</p>
+        </footer>
     </div>
 
     <script>
         const regions = document.querySelectorAll('.region');
         const resultsDiv = document.getElementById('results');
         const locationTitle = document.getElementById('location-title');
-        // SVG-native panel elements (keeps SVG panel in sync with HTML panel)
-        const svgResultsDiv = document.getElementById('svg-results');
-        const svgLocationTitle = document.getElementById('svg-location-title');
-        let activeRegion = null;
+        const surveyCount = document.getElementById('survey-count');
+
+        const padDex = n => (n === null || n === undefined) ? '—' : String(n).padStart(3, '0');
+
+        function setActive(region, location) {
+            const diglettCaves = Array.from(regions)
+                .filter(r => r.getAttribute('data-location') === "Diglett's Cave");
+
+            // Paired special case: both Diglett's Cave entrances light up together.
+            if (location === "Diglett's Cave") {
+                regions.forEach(r => {
+                    if (r.getAttribute('data-location') !== "Diglett's Cave") r.classList.remove('active');
+                });
+                const isActive = region.classList.contains('active');
+                diglettCaves.forEach(cave => cave.classList.toggle('active', !isActive));
+            } else {
+                regions.forEach(r => r.classList.remove('active'));
+                region.classList.add('active');
+            }
+        }
+
+        function renderState(html) {
+            resultsDiv.innerHTML = html;
+        }
+
+        async function selectLocation(region) {
+            const location = region.getAttribute('data-location');
+            setActive(region, location);
+
+            locationTitle.textContent = location;
+            surveyCount.textContent = '';
+            renderState('<p class="prose-loading">Consulting the Pokédex…</p>');
+
+            try {
+                const response = await fetch(`/api/pokemon/${encodeURIComponent(location)}`);
+
+                if (!response.ok) {
+                    renderState(`<p class="prose-error">No Pokémon have been recorded at ${location}.</p>`);
+                    return;
+                }
+
+                const pokemons = await response.json();
+
+                if (!Array.isArray(pokemons) || pokemons.length === 0) {
+                    renderState(`<p class="prose-error">No Pokémon have been recorded at ${location}.</p>`);
+                    return;
+                }
+
+                surveyCount.textContent =
+                    `${pokemons.length} ${pokemons.length === 1 ? 'species' : 'species'} recorded`;
+
+                let html = '<ol class="entries">';
+                pokemons.forEach(p => {
+                    let tag = '';
+                    if (p.exclusive === 'FR') tag = '<span class="entry__tag entry__tag--fr">FireRed</span>';
+                    else if (p.exclusive === 'LG') tag = '<span class="entry__tag entry__tag--lg">LeafGreen</span>';
+                    const name = (p.name === null || p.name === undefined) ? '—' : p.name;
+                    html += `
+                        <li class="entry">
+                            <span class="entry__no">No. ${padDex(p.dex_number)}</span>
+                            <span class="entry__name">${name}</span>
+                            ${tag}
+                        </li>`;
+                });
+                html += '</ol>';
+                renderState(html);
+            } catch (error) {
+                renderState(`<p class="prose-error">Unable to reach the Pokédex — ${error.message}.</p>`);
+            }
+        }
 
         regions.forEach(region => {
-            region.addEventListener('click', async (e) => {
-                const location = region.getAttribute('data-location');
+            // Accessibility: make each hotspot a real, keyboard-operable control.
+            region.setAttribute('role', 'button');
+            region.setAttribute('tabindex', '0');
+            region.setAttribute('aria-label', region.getAttribute('data-location'));
 
-                // Special case: if clicking Diglett's Cave, toggle both Diglett's Cave regions
-                if (location === "Diglett's Cave") {
-                    // Deactivate all other regions first
-                    regions.forEach(r => {
-                        if (r.getAttribute('data-location') !== "Diglett's Cave") {
-                            r.classList.remove('active');
-                        }
-                    });
-
-                    const diglettCaves = Array.from(regions).filter(r => r.getAttribute('data-location') === "Diglett's Cave");
-                    const isActive = region.classList.contains('active');
-                    diglettCaves.forEach(cave => cave.classList.toggle('active', !isActive));
-                } else {
-                    // For all other regions: deactivate everything including Diglett's Cave pair
-                    const diglettCaves = Array.from(regions).filter(r => r.getAttribute('data-location') === "Diglett's Cave");
-                    diglettCaves.forEach(cave => cave.classList.remove('active'));
-
-                    regions.forEach(r => r.classList.remove('active'));
-                    region.classList.add('active');
-                }
-
-                // Show loading state (update both HTML and SVG panels)
-                const loadingHtml = '<div class="loading">Loading Pokémon...</div>';
-                resultsDiv.innerHTML = loadingHtml;
-                if (svgResultsDiv) svgResultsDiv.innerHTML = loadingHtml;
-                locationTitle.textContent = `📍 ${location}`;
-                if (svgLocationTitle) svgLocationTitle.textContent = `📍 ${location}`;
-
-                try {
-                    const response = await fetch(`/api/pokemon/${encodeURIComponent(location)}`);
-
-                    if (!response.ok) {
-                        const err = `<div class="error">No Pokémon found in ${location}</div>`;
-                        resultsDiv.innerHTML = err;
-                        if (svgResultsDiv) svgResultsDiv.innerHTML = err;
-                        return;
-                    }
-
-                    const pokemons = await response.json();
-
-                    if (pokemons.length === 0) {
-                        const noSel = `<div class="no-selection">No Pokémon found in ${location}</div>`;
-                        resultsDiv.innerHTML = noSel;
-                        if (svgResultsDiv) svgResultsDiv.innerHTML = noSel;
-                        return;
-                    }
-
-                    let html = '<ul class="pokemon-list">';
-                    pokemons.forEach(pokemon => {
-                        html += `
-                            <li class="pokemon-item">
-                                <strong>
-                                    ${pokemon.dex_number ? `<span class="pokemon-number">#${pokemon.dex_number}</span>` : ''}
-                                    ${pokemon.name}
-                                </strong>
-                                ${pokemon.exclusive === 'FR' ? `<div class="pokemon-comments">FireRed Exclusive</div>` : (pokemon.exclusive === 'LG' ? `<div class="pokemon-comments">LeafGreen Exclusive</div>` : '')}
-                            </li>
-                        `;
-                    });
-                    html += '</ul>';
-                    resultsDiv.innerHTML = html;
-                    if (svgResultsDiv) svgResultsDiv.innerHTML = html;
-                } catch (error) {
-                    const errHtml = `<div class="error">Error loading Pokémon: ${error.message}</div>`;
-                    resultsDiv.innerHTML = errHtml;
-                    if (svgResultsDiv) svgResultsDiv.innerHTML = errHtml;
+            region.addEventListener('click', () => selectLocation(region));
+            region.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    selectLocation(region);
                 }
             });
+        });
 
-            region.addEventListener('mouseenter', () => {
-                if (!region.classList.contains('active')) {
-                    region.style.opacity = '0.8';
-                }
-            });
+        // Populate the masthead locale count from the live database.
+        (async () => {
+            const el = document.getElementById('locale-count');
+            try {
+                const res = await fetch('/api/locations');
+                if (!res.ok) throw new Error('unavailable');
+                const locations = await res.json();
+                const catalogued = locations.filter(l => l && l !== 'Unknown').length;
+                el.textContent = `${catalogued} Catalogued Locales`;
+            } catch {
+                el.textContent = 'Kanto & the Sevii Isles';
+            }
+        })();
 
-            region.addEventListener('mouseleave', () => {
-                if (!region.classList.contains('active')) {
-                    region.style.opacity = '0.6';
-                }
-            });
+        // Orchestrated load reveal.
+        requestAnimationFrame(() => {
+            document.querySelectorAll('.reveal').forEach(el => el.classList.add('is-in'));
         });
     </script>
 </body>
