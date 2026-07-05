@@ -211,12 +211,19 @@
             display: grid;
             grid-template-columns: 1.25fr 1fr;
             gap: clamp(0.9rem, 2vw, 1.5rem);
-            align-items: stretch;
+            align-items: start;
         }
 
         @media (max-width: 860px) {
             .screens {
                 grid-template-columns: 1fr;
+            }
+
+            /* Single column: don't tie the data glass to the map's aspect —
+               give it back a normal scrolling height. */
+            .screens.map-mode #data-glass {
+                aspect-ratio: auto;
+                height: clamp(360px, 54vh, 560px);
             }
         }
 
@@ -299,17 +306,29 @@
         }
 
         /* Map lives inside the left screen */
+        /* The map screen hugs the map image's aspect ratio (no fixed height),
+           so there is no LCD-coloured letterbox above/below it. */
         .glass--map {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 6px;
+            display: block;
+            height: auto;
+            padding: 0;
+        }
+
+        /* In MAP mode the map hugs its 16:9 image, so the left screen is short.
+           Match the right (data) screen to the map's height so the two screens
+           align top and bottom instead of leaving an empty band beside the map.
+           The map's height is leftCol × 450/800; the data glass is the narrower
+           right column (leftCol / 1.25), so an aspect-ratio of 1.4222 makes the
+           data glass the same rendered height as the map. Its contents scroll. */
+        .screens.map-mode #data-glass {
+            height: auto;
+            aspect-ratio: 1.4222;
         }
 
         svg#map {
             display: block;
             width: 100%;
-            height: 100%;
+            height: auto;
         }
 
         .region {
@@ -816,12 +835,12 @@
             </div>
         </div>
 
-        <div class="screens">
+        <div class="screens map-mode" id="screens">
             <!-- Left screen: town map -->
             <section class="screen">
                 <div class="screen__label" id="left-label">TOWN MAP · KANTO</div>
                 <div class="glass glass--map" id="map-glass">
-                    <svg id="map" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid meet" role="group"
+                    <svg id="map" viewBox="0 75 800 450" preserveAspectRatio="xMidYMid meet" role="group"
                         aria-label="Map of the Kanto region — select a locale">
                         <image href="/static/Kanto.png" x="0" y="0" width="800" height="600" />
 
@@ -1196,6 +1215,7 @@
         const leftLabel = document.getElementById('left-label');
         const mapGlass = document.getElementById('map-glass');
         const dexGlass = document.getElementById('dex-glass');
+        const screens = document.getElementById('screens');
         let dexRoster = null;
         let activeDex = null;
 
@@ -1232,6 +1252,8 @@
         async function setMode(mode) {
             document.querySelectorAll('.mode-tab').forEach(t =>
                 t.classList.toggle('is-on', t.dataset.mode === mode));
+            screens.classList.toggle('map-mode', mode !== 'dex');
+            screens.classList.toggle('dex-mode', mode === 'dex');
 
             if (mode === 'dex') {
                 leftLabel.textContent = 'NATIONAL DEX · 151';
