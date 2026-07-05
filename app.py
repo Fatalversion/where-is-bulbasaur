@@ -2,7 +2,7 @@ from flask import Flask, render_template, jsonify
 import os
 import threading
 import pandas as pd
-from main import load_pokemon_db, get_pokemon_by_location, get_pokemon_detail
+from main import load_pokemon_db, get_pokemon_by_location, get_pokemon_detail, get_pokedex_list
 
 app = Flask(__name__)
 
@@ -112,6 +112,13 @@ def get_pokemon_summary(name):
     if detail is None:
         return jsonify({'error': f'No data found for {name}'}), 404
     return jsonify(detail)
+
+
+@app.route('/api/pokedex')
+def get_pokedex():
+    """Return the National Dex roster (dex number + name) for the dex picker."""
+    df = _get_db_df()
+    return jsonify(get_pokedex_list(df=df))
 
 
 if __name__ == '__main__':

@@ -155,4 +155,27 @@ def get_pokemon_detail(
     }
 
 
+def get_pokedex_list(
+    df: pd.DataFrame | None = None,
+    csv_path: str = 'db/pokemon_db.csv',
+    ffill: bool = True,
+) -> list[dict]:
+    """Return the National Dex roster: one ``{dex_number, name}`` per Pokémon,
+    ordered by dex number.
+
+    Rows without a dex number or name are skipped, and each dex number appears
+    once (the first, named row wins).
+    """
+    if df is None:
+        df = load_pokemon_db(csv_path=csv_path, ffill=ffill)
+
+    named = df.dropna(subset=['dex_number', 'name'])
+    named = named.drop_duplicates(subset='dex_number', keep='first')
+    named = named.sort_values('dex_number')
+    return [
+        {'dex_number': int(row['dex_number']), 'name': row['name']}
+        for _, row in named.iterrows()
+    ]
+
+
 
