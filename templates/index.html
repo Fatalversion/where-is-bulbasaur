@@ -4,48 +4,40 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Where is Bulbasaur? — A Field Guide to Kanto</title>
+    <title>Where is Bulbasaur? — Kanto Pokédex</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,900;1,9..144,400;1,9..144,600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap"
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap"
         rel="stylesheet">
 
     <style>
         :root {
-            /* Type */
-            --font-display: "Fraunces", Georgia, "Times New Roman", serif;
-            --font-body: "Newsreader", Georgia, "Times New Roman", serif;
+            --font-pixel: "Press Start 2P", ui-monospace, monospace;
+            --font-screen: "VT323", ui-monospace, monospace;
 
-            /* Major-third scale (1.250) */
-            --fs-xs: 0.64rem;
-            --fs-sm: 0.8rem;
-            --fs-base: 1rem;
-            --fs-md: 1.25rem;
-            --fs-lg: 1.563rem;
-            --fs-xl: 1.953rem;
-            --fs-2xl: 2.441rem;
-            --fs-3xl: 3.052rem;
-            --fs-4xl: 3.815rem;
-            --fs-hero: clamp(3.2rem, 8vw, 6.5rem);
+            /* Pokédex shell */
+            --red: #d0272d;
+            --red-lo: #a81f24;
+            --red-hi: #e5484d;
+            --red-edge: #7c161a;
+            --black: #17181a;
+            --steel: #2a2c2e;
 
-            /* Paper + ink */
-            --paper: #faf7f2;
-            --paper-2: #f2ece0;
-            --paper-3: #ebe3d4;
-            --ink: #221d15;
-            --ink-soft: #4a4235;
-            --ink-muted: #776c58;
-            --rule: #d8ceba;
-            --rule-soft: #e6ddcc;
+            /* LCD screen */
+            --screen: #d3e2bb;
+            --screen-lo: #bcd0a0;
+            --screen-ink: #26361f;
+            --screen-dim: #61735353;
+            --screen-frame: #202220;
 
-            /* One sharp accent + functional legend hues */
-            --mark: #2e5d3a;
-            --mark-wash: rgba(46, 93, 58, 0.14);
-            --mark-wash-strong: rgba(46, 93, 58, 0.30);
-            --firered: #b0402a;
-            --leafgreen: #2e5d3a;
+            /* Lights + accents */
+            --lens: #37a6dd;
+            --lens-hi: #cdeeff;
+            --led-red: #ef5350;
+            --led-yellow: #f7c948;
+            --led-green: #57c15b;
+            --gold: #f7c948;
         }
 
         * {
@@ -54,428 +46,703 @@
             box-sizing: border-box;
         }
 
-        html {
-            -webkit-font-smoothing: antialiased;
-            text-rendering: optimizeLegibility;
-        }
-
         body {
-            font-family: var(--font-body);
-            font-size: var(--fs-base);
-            line-height: 1.6;
-            color: var(--ink);
-            background-color: var(--paper);
+            font-family: var(--font-screen);
+            background-color: #202226;
+            background-image:
+                radial-gradient(120% 90% at 50% 0%, #34373d 0%, #202226 60%, #17181b 100%);
             min-height: 100vh;
-            position: relative;
-        }
-
-        /* Faint paper grain — texture, not gradient */
-        body::before {
-            content: "";
-            position: fixed;
-            inset: 0;
-            z-index: 0;
-            pointer-events: none;
-            opacity: 0.04;
-            mix-blend-mode: multiply;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-        }
-
-        .page {
-            position: relative;
-            z-index: 1;
-            max-width: 1440px;
-            margin: 0 auto;
-            padding: clamp(2rem, 5vw, 5rem) clamp(1.25rem, 5vw, 4.5rem) 4rem;
-        }
-
-        /* ————— Masthead ————— */
-        .masthead {
-            border-bottom: 1px solid var(--ink);
-            padding-bottom: clamp(1.5rem, 3vw, 2.5rem);
-            margin-bottom: clamp(2rem, 4vw, 3.5rem);
-        }
-
-        .kicker {
-            font-family: var(--font-body);
-            font-size: var(--fs-sm);
-            font-weight: 500;
-            text-transform: uppercase;
-            letter-spacing: 0.18em;
-            color: var(--mark);
-        }
-
-        .masthead__kicker {
-            margin-bottom: clamp(0.75rem, 2vw, 1.25rem);
-        }
-
-        .masthead__title {
-            font-family: var(--font-display);
-            font-optical-sizing: auto;
-            font-weight: 900;
-            font-size: var(--fs-hero);
-            line-height: 0.94;
-            letter-spacing: -0.025em;
-            color: var(--ink);
-        }
-
-        .masthead__title em {
-            font-style: italic;
-            font-weight: 600;
-            color: var(--mark);
-        }
-
-        .masthead__dek {
-            font-size: clamp(var(--fs-md), 2vw, var(--fs-lg));
-            line-height: 1.4;
-            color: var(--ink-soft);
-            max-width: 34ch;
-            margin-top: clamp(1rem, 2vw, 1.5rem);
-            font-style: italic;
-        }
-
-        .masthead__meta {
             display: flex;
-            flex-wrap: wrap;
-            align-items: baseline;
-            gap: 0.75rem;
-            margin-top: clamp(1.25rem, 2.5vw, 2rem);
-            font-size: var(--fs-xs);
-            font-weight: 500;
+            align-items: flex-start;
+            justify-content: center;
+            padding: clamp(1rem, 3vw, 2.75rem);
+            color: var(--screen-ink);
+        }
+
+        .pixel {
+            font-family: var(--font-pixel);
+            letter-spacing: 0.02em;
+        }
+
+        /* ————— The device ————— */
+        .pokedex {
+            width: 100%;
+            max-width: 1240px;
+            background: linear-gradient(180deg, var(--red-hi) 0%, var(--red) 16%, var(--red-lo) 100%);
+            border: 3px solid var(--red-edge);
+            border-radius: 18px 18px 22px 22px;
+            padding: clamp(1rem, 2.2vw, 1.8rem);
+            box-shadow:
+                inset 0 3px 0 rgba(255, 255, 255, 0.28),
+                inset 0 -8px 22px rgba(0, 0, 0, 0.32),
+                0 26px 60px -20px rgba(0, 0, 0, 0.7);
+            position: relative;
+        }
+
+        /* Top hardware row: lens + status lights + title */
+        .deck {
+            display: flex;
+            align-items: center;
+            gap: clamp(0.8rem, 2vw, 1.5rem);
+            padding-bottom: clamp(1rem, 2vw, 1.5rem);
+            border-bottom: 3px solid var(--red-edge);
+            margin-bottom: clamp(1rem, 2vw, 1.6rem);
+        }
+
+        .lens {
+            flex: none;
+            width: clamp(52px, 8vw, 76px);
+            height: clamp(52px, 8vw, 76px);
+            border-radius: 50%;
+            background: radial-gradient(circle at 34% 30%, var(--lens-hi) 0%, var(--lens) 42%, #1d6fa5 100%);
+            border: 4px solid #f4f4f4;
+            box-shadow: 0 0 0 4px var(--red-edge), inset 0 2px 6px rgba(255, 255, 255, 0.6),
+                inset 0 -6px 10px rgba(0, 0, 0, 0.35);
+            position: relative;
+        }
+
+        .lens::after {
+            content: "";
+            position: absolute;
+            top: 20%;
+            left: 24%;
+            width: 26%;
+            height: 20%;
+            background: rgba(255, 255, 255, 0.85);
+            border-radius: 50%;
+            filter: blur(1px);
+        }
+
+        .leds {
+            flex: none;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .led {
+            width: clamp(11px, 1.6vw, 15px);
+            height: clamp(11px, 1.6vw, 15px);
+            border-radius: 50%;
+            border: 2px solid rgba(0, 0, 0, 0.28);
+        }
+
+        .led--r {
+            background: radial-gradient(circle at 35% 30%, #fff 0%, var(--led-red) 55%, #a52a2a 100%);
+        }
+
+        .led--y {
+            background: radial-gradient(circle at 35% 30%, #fff 0%, var(--led-yellow) 55%, #b8860b 100%);
+        }
+
+        .led--g {
+            background: radial-gradient(circle at 35% 30%, #fff 0%, var(--led-green) 55%, #2e7d32 100%);
+        }
+
+        .brand {
+            margin-left: auto;
+            text-align: right;
+            color: #fff;
+        }
+
+        .brand__name {
+            font-family: var(--font-pixel);
+            font-size: clamp(0.7rem, 1.9vw, 1.15rem);
+            color: #fff;
+            text-shadow: 2px 2px 0 var(--red-edge);
+            line-height: 1.1;
+        }
+
+        .brand__name b {
+            color: var(--gold);
+        }
+
+        .brand__sub {
+            font-size: clamp(0.95rem, 1.6vw, 1.2rem);
+            letter-spacing: 0.14em;
             text-transform: uppercase;
-            letter-spacing: 0.16em;
-            color: var(--ink-muted);
+            color: rgba(255, 255, 255, 0.82);
+            margin-top: 0.25rem;
         }
 
-        .masthead__meta .dot {
-            color: var(--rule);
-            letter-spacing: 0;
-        }
-
-        /* ————— Content grid ————— */
-        .content {
+        /* ————— Screens ————— */
+        .screens {
             display: grid;
-            grid-template-columns: 1.35fr 1fr;
-            gap: clamp(2rem, 4vw, 4rem);
-            align-items: start;
+            grid-template-columns: 1.25fr 1fr;
+            gap: clamp(0.9rem, 2vw, 1.5rem);
+            align-items: stretch;
         }
 
-        @media (max-width: 900px) {
-            .content {
+        @media (max-width: 860px) {
+            .screens {
                 grid-template-columns: 1fr;
             }
         }
 
-        /* ————— Map plate ————— */
-        .plate {
-            position: relative;
+        .screen {
+            background: var(--steel);
+            border: 2px solid var(--red-edge);
+            border-radius: 10px;
+            padding: clamp(0.7rem, 1.4vw, 1.05rem);
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
         }
 
-        .plate__frame {
-            border: 1px solid var(--ink);
-            padding: clamp(0.75rem, 1.5vw, 1.25rem);
-            background: var(--paper-2);
-            box-shadow: 0 1px 0 var(--rule), 0 30px 60px -40px rgba(34, 29, 21, 0.4);
+        .screen__label {
+            font-family: var(--font-pixel);
+            font-size: clamp(0.5rem, 1.1vw, 0.62rem);
+            color: var(--gold);
+            letter-spacing: 0.05em;
+            padding: 0.15rem 0.2rem 0.6rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .screen__label::before {
+            content: "";
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--led-red);
+            box-shadow: 0 0 6px var(--led-red);
+            animation: pulse-led 1.6s ease-in-out infinite;
+        }
+
+        @keyframes pulse-led {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.35;
+            }
+        }
+
+        .glass {
+            position: relative;
+            flex: 1;
+            height: clamp(360px, 54vh, 560px);
+            background: linear-gradient(180deg, var(--screen) 0%, var(--screen-lo) 100%);
+            border: 3px solid var(--screen-frame);
+            border-radius: 6px;
+            overflow: hidden;
+            box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.25), inset 0 0 24px rgba(38, 54, 31, 0.25);
+        }
+
+        /* Scanlines to sell the LCD */
+        .glass::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: repeating-linear-gradient(rgba(38, 54, 31, 0.06) 0 1px, transparent 1px 3px);
+            z-index: 5;
+        }
+
+        .glass--scroll {
+            overflow-y: auto;
+        }
+
+        .glass--scroll::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .glass--scroll::-webkit-scrollbar-thumb {
+            background: var(--screen-ink);
+            border-radius: 4px;
+        }
+
+        /* Map lives inside the left screen */
+        .glass--map {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 6px;
         }
 
         svg#map {
             display: block;
             width: 100%;
-            height: auto;
-            background: var(--paper);
-            border: 1px solid var(--rule);
+            height: 100%;
         }
 
-        /* Treat the game map as a printed plate: white bleeds to paper,
-           colours warm and settle into the editorial palette. */
-        svg#map image {
-            mix-blend-mode: multiply;
-            filter: saturate(0.82) contrast(0.96) brightness(1.03) sepia(0.12);
-        }
-
-        .plate__caption {
-            display: flex;
-            align-items: baseline;
-            gap: 0.85rem;
-            margin-top: 0.9rem;
-            font-size: var(--fs-sm);
-            color: var(--ink-muted);
-            font-style: italic;
-        }
-
-        .plate__no {
-            font-family: var(--font-body);
-            font-style: normal;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.14em;
-            font-size: var(--fs-xs);
-            color: var(--ink);
-            white-space: nowrap;
-            border: 1px solid var(--ink);
-            padding: 0.2em 0.6em;
-        }
-
-        /* Region hotspots on the map */
         .region {
             fill: transparent;
             stroke: transparent;
             stroke-width: 1.5;
             cursor: pointer;
-            transition: fill 0.25s ease, stroke 0.25s ease, filter 0.25s ease;
+            transition: fill 0.15s ease, stroke 0.15s ease;
         }
 
         .region:hover {
-            fill: var(--mark-wash);
-            stroke: var(--mark);
+            fill: rgba(247, 201, 72, 0.35);
+            stroke: #fff;
         }
 
         .region:focus-visible {
             outline: none;
-            fill: var(--mark-wash);
-            stroke: var(--mark);
+            fill: rgba(247, 201, 72, 0.35);
+            stroke: #fff;
             stroke-width: 2;
-            stroke-dasharray: 3 2;
         }
 
         .region.active {
-            fill: var(--mark-wash-strong);
-            stroke: var(--mark);
-            stroke-width: 2;
-            filter: drop-shadow(0 0 5px rgba(46, 93, 58, 0.55));
+            fill: rgba(247, 201, 72, 0.55);
+            stroke: var(--red);
+            stroke-width: 2.5;
+            animation: blip 0.7s steps(2, jump-none) infinite;
         }
 
-        /* ————— Survey (results) panel ————— */
-        .survey {
-            position: sticky;
-            top: 1.5rem;
-        }
-
-        @media (max-width: 900px) {
-            .survey {
-                position: static;
+        @keyframes blip {
+            50% {
+                fill: rgba(208, 39, 45, 0.6);
+                stroke: #fff;
             }
         }
 
-        .survey__head {
-            border-bottom: 1px solid var(--ink);
-            padding-bottom: 0.9rem;
-            margin-bottom: 1.25rem;
+        /* ————— Data screen content ————— */
+        .pad {
+            padding: 0.9rem 1rem 1.2rem;
+            color: var(--screen-ink);
         }
 
-        .survey__kicker {
-            margin-bottom: 0.5rem;
+        .data-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 0.75rem;
+            border-bottom: 2px dashed rgba(38, 54, 31, 0.4);
+            padding-bottom: 0.5rem;
+            margin-bottom: 0.6rem;
         }
 
-        .survey__title {
-            font-family: var(--font-display);
-            font-optical-sizing: auto;
-            font-weight: 600;
-            font-size: var(--fs-2xl);
-            line-height: 1.05;
-            letter-spacing: -0.015em;
-            color: var(--ink);
+        .data-head__title {
+            font-family: var(--font-pixel);
+            font-size: clamp(0.62rem, 1.3vw, 0.78rem);
+            line-height: 1.4;
+            color: var(--screen-ink);
         }
 
-        .survey__count {
-            margin-top: 0.5rem;
-            font-size: var(--fs-xs);
-            font-weight: 500;
+        .data-head__count {
+            font-size: 1.05rem;
+            letter-spacing: 0.06em;
             text-transform: uppercase;
-            letter-spacing: 0.16em;
-            color: var(--ink-muted);
+            color: #4a5c3d;
+            white-space: nowrap;
         }
 
-        .survey__body {
-            min-height: 320px;
+        .prompt {
+            font-size: 1.5rem;
+            line-height: 1.35;
+            color: #4a5c3d;
+            padding: 2rem 0.5rem;
+            text-align: center;
         }
 
-        /* Field-guide entries */
+        .prompt .blink {
+            animation: blink 1s steps(1) infinite;
+        }
+
+        @keyframes blink {
+            50% {
+                opacity: 0;
+            }
+        }
+
+        .error {
+            font-size: 1.5rem;
+            color: #8a2a20;
+            padding: 1.5rem 0.5rem;
+            text-align: center;
+        }
+
+        /* List of Pokémon */
         .entries {
             list-style: none;
         }
 
         .entry {
-            display: grid;
-            grid-template-columns: auto 1fr auto;
-            align-items: baseline;
-            gap: 0.4rem 1rem;
-            padding: 0.85rem 0;
-            border-bottom: 1px solid var(--rule-soft);
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid rgba(38, 54, 31, 0.25);
+            padding: 0.5rem 0.4rem;
+            cursor: pointer;
+            font-family: var(--font-screen);
+            font-size: 1.5rem;
+            color: var(--screen-ink);
+            text-align: left;
+            transition: background 0.08s ease, color 0.08s ease;
         }
 
-        .entry:first-child {
-            padding-top: 0.25rem;
+        .entry:hover,
+        .entry:focus-visible {
+            outline: none;
+            background: var(--screen-ink);
+            color: var(--screen);
         }
 
         .entry__no {
-            font-family: var(--font-body);
-            font-weight: 500;
-            font-variant-numeric: tabular-nums;
-            font-feature-settings: "tnum" 1;
-            letter-spacing: 0.06em;
-            font-size: var(--fs-sm);
-            color: var(--ink-muted);
-            white-space: nowrap;
+            font-size: 1.1rem;
+            letter-spacing: 0.05em;
+            color: #5c6e4d;
+            min-width: 3.4ch;
+        }
+
+        .entry:hover .entry__no,
+        .entry:focus-visible .entry__no {
+            color: var(--screen-lo);
         }
 
         .entry__name {
-            font-family: var(--font-display);
-            font-optical-sizing: auto;
-            font-weight: 500;
-            font-size: var(--fs-md);
-            line-height: 1.2;
-            color: var(--ink);
-        }
-
-        .entry__tag {
-            font-family: var(--font-body);
-            font-size: var(--fs-xs);
-            font-weight: 600;
+            flex: 1;
             text-transform: uppercase;
-            letter-spacing: 0.12em;
-            white-space: nowrap;
-            padding: 0.2em 0.55em;
+            letter-spacing: 0.04em;
+        }
+
+        .entry__go {
+            font-size: 1.2rem;
+            opacity: 0.7;
+        }
+
+        .mini {
+            font-family: var(--font-pixel);
+            font-size: 0.5rem;
+            padding: 0.25em 0.4em;
             border: 1px solid currentColor;
+            border-radius: 2px;
         }
 
-        .entry__tag--fr {
-            color: var(--firered);
+        .mini--fr {
+            color: #b23a26;
         }
 
-        .entry__tag--lg {
-            color: var(--leafgreen);
+        .mini--lg {
+            color: #2f7d3a;
         }
 
-        /* States */
-        .prose-empty,
-        .prose-loading {
-            font-family: var(--font-body);
-            font-style: italic;
-            font-size: var(--fs-md);
+        .entry:hover .mini,
+        .entry:focus-visible .mini {
+            color: var(--screen);
+        }
+
+        /* ————— Summary / detail ————— */
+        .back {
+            font-family: var(--font-pixel);
+            font-size: 0.6rem;
+            background: var(--screen-ink);
+            color: var(--screen);
+            border: none;
+            border-radius: 3px;
+            padding: 0.5em 0.8em;
+            cursor: pointer;
+            margin-bottom: 0.9rem;
+        }
+
+        .back:hover,
+        .back:focus-visible {
+            outline: 2px solid var(--screen-ink);
+            outline-offset: 1px;
+        }
+
+        .detail__top {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .detail__sprite {
+            flex: none;
+            width: 116px;
+            height: 116px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(38, 54, 31, 0.08);
+            border: 2px solid rgba(38, 54, 31, 0.35);
+            border-radius: 6px;
+        }
+
+        .detail__sprite img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            image-rendering: pixelated;
+        }
+
+        .detail__nosignal {
+            font-family: var(--font-pixel);
+            font-size: 0.55rem;
             line-height: 1.5;
-            color: var(--ink-muted);
-            max-width: 30ch;
-            padding: 1.5rem 0;
+            text-align: center;
+            color: #8a2a20;
         }
 
-        .prose-error {
-            font-family: var(--font-body);
-            font-style: italic;
-            font-size: var(--fs-md);
-            color: var(--ink-soft);
-            padding: 1.25rem 0 1.25rem 1.1rem;
-            border-left: 2px solid var(--firered);
+        .detail__no {
+            font-size: 1.15rem;
+            letter-spacing: 0.08em;
+            color: #5c6e4d;
+        }
+
+        .detail__name {
+            font-family: var(--font-pixel);
+            font-size: clamp(0.8rem, 1.7vw, 1rem);
+            text-transform: uppercase;
+            color: var(--screen-ink);
+            margin: 0.25rem 0;
+            line-height: 1.3;
+        }
+
+        .detail__genus {
+            font-size: 1.25rem;
+            color: #4a5c3d;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .types {
+            display: flex;
+            gap: 0.4rem;
+            margin-top: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .type {
+            font-family: var(--font-pixel);
+            font-size: 0.5rem;
+            color: #fff;
+            padding: 0.4em 0.55em;
+            border-radius: 3px;
+            text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(0, 0, 0, 0.2);
+        }
+
+        .detail__dims {
+            display: flex;
+            gap: 1.5rem;
+            margin: 0.9rem 0 0.4rem;
+            font-size: 1.35rem;
+            letter-spacing: 0.05em;
+            color: var(--screen-ink);
+            border-top: 2px dashed rgba(38, 54, 31, 0.4);
+            border-bottom: 2px dashed rgba(38, 54, 31, 0.4);
+            padding: 0.5rem 0.2rem;
+        }
+
+        .detail__dims b {
+            color: #5c6e4d;
+            font-weight: normal;
+        }
+
+        .detail__flavor {
+            font-size: 1.45rem;
+            line-height: 1.25;
+            color: var(--screen-ink);
+            margin: 0.7rem 0;
+        }
+
+        .stats {
+            margin: 0.8rem 0;
+            display: grid;
+            gap: 0.28rem;
+        }
+
+        .stat {
+            display: grid;
+            grid-template-columns: 4.5ch 1fr 3ch;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.15rem;
+        }
+
+        .stat__k {
+            color: #4a5c3d;
+            letter-spacing: 0.04em;
+        }
+
+        .stat__bar {
+            height: 9px;
+            background: rgba(38, 54, 31, 0.18);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .stat__bar span {
+            display: block;
+            height: 100%;
+            background: var(--screen-ink);
+        }
+
+        .stat__v {
+            text-align: right;
+            color: var(--screen-ink);
+        }
+
+        .detail__found-label,
+        .detail__note-label {
+            font-family: var(--font-pixel);
+            font-size: 0.55rem;
+            color: #4a5c3d;
+            display: block;
+            margin: 0.7rem 0 0.4rem;
+        }
+
+        .detail__found ul {
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.35rem;
+        }
+
+        .detail__found li {
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            border: 1px solid rgba(38, 54, 31, 0.4);
+            border-radius: 3px;
+            padding: 0.1em 0.5em;
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .detail__found li .mini {
+            font-size: 0.42rem;
+        }
+
+        .detail__more {
+            font-size: 1.15rem;
+            color: #4a5c3d;
+            align-self: center;
+        }
+
+        .detail__note {
+            font-size: 1.3rem;
+            line-height: 1.3;
+            color: var(--screen-ink);
+            background: rgba(38, 54, 31, 0.08);
+            border-left: 3px solid var(--screen-ink);
+            padding: 0.5rem 0.7rem;
             margin-top: 0.5rem;
         }
 
-        /* ————— Colophon ————— */
-        .colophon {
-            margin-top: clamp(2.5rem, 5vw, 4.5rem);
-            padding-top: 1.5rem;
-            border-top: 1px solid var(--rule);
-            display: grid;
-            grid-template-columns: auto 1fr;
-            gap: 1.25rem;
-            align-items: start;
-            max-width: 62ch;
+        /* ————— Bottom controls (decorative) ————— */
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            margin-top: clamp(1rem, 2vw, 1.5rem);
+            padding-top: clamp(1rem, 2vw, 1.4rem);
+            border-top: 3px solid var(--red-edge);
         }
 
-        .colophon__mark {
-            font-size: var(--fs-xs);
-            font-weight: 600;
+        .dpad {
+            position: relative;
+            width: 62px;
+            height: 62px;
+            flex: none;
+        }
+
+        .dpad::before,
+        .dpad::after {
+            content: "";
+            position: absolute;
+            background: #1f2022;
+            border-radius: 4px;
+            box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.15);
+        }
+
+        .dpad::before {
+            left: 21px;
+            top: 0;
+            width: 20px;
+            height: 62px;
+        }
+
+        .dpad::after {
+            top: 21px;
+            left: 0;
+            width: 62px;
+            height: 20px;
+        }
+
+        .btn-cluster {
+            display: flex;
+            gap: 0.8rem;
+            align-items: center;
+        }
+
+        .btn {
+            font-family: var(--font-pixel);
+            font-size: 0.7rem;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            border: 3px solid var(--red-edge);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+        }
+
+        .btn--b {
+            background: radial-gradient(circle at 34% 30%, #ffe58a, var(--gold) 60%, #b8860b);
+            color: #6b4b00;
+        }
+
+        .btn--a {
+            background: radial-gradient(circle at 34% 30%, #9fe0ff, var(--lens) 60%, #1d6fa5);
+        }
+
+        .controls__meta {
+            margin-left: auto;
+            font-size: 1.1rem;
+            letter-spacing: 0.12em;
             text-transform: uppercase;
-            letter-spacing: 0.16em;
-            color: var(--mark);
-            white-space: nowrap;
-            padding-top: 0.15rem;
-        }
-
-        .colophon p {
-            font-size: var(--fs-sm);
-            line-height: 1.6;
-            color: var(--ink-muted);
-            font-style: italic;
-        }
-
-        /* ————— Load reveal ————— */
-        .reveal {
-            opacity: 0;
-            transform: translateY(14px);
-            transition: opacity 0.7s ease, transform 0.7s ease;
-        }
-
-        .reveal.is-in {
-            opacity: 1;
-            transform: none;
-        }
-
-        .reveal--2 {
-            transition-delay: 0.1s;
-        }
-
-        .reveal--3 {
-            transition-delay: 0.2s;
-        }
-
-        .entries,
-        .prose-empty,
-        .prose-loading,
-        .prose-error {
-            animation: rise 0.45s ease both;
-        }
-
-        @keyframes rise {
-            from {
-                opacity: 0;
-                transform: translateY(8px);
-            }
-
-            to {
-                opacity: 1;
-                transform: none;
-            }
+            color: rgba(255, 255, 255, 0.8);
+            text-align: right;
         }
 
         @media (prefers-reduced-motion: reduce) {
 
-            .reveal,
-            .reveal.is-in,
-            .entries,
-            .prose-empty,
-            .prose-loading,
-            .prose-error,
-            .region {
+            .region,
+            .screen__label::before,
+            .prompt .blink {
                 animation: none !important;
-                transition: none !important;
-                transform: none !important;
-                opacity: 1 !important;
             }
         }
     </style>
 </head>
 
 <body>
-    <div class="page">
-        <header class="masthead reveal">
-            <p class="kicker masthead__kicker">A Field Guide to the Kanto Region</p>
-            <h1 class="masthead__title">Where is <em>Bulbasaur</em>?</h1>
-            <p class="masthead__dek">An interactive survey of wild Pokémon across Kanto, compiled from
-                the FireRed &amp; LeafGreen Pokédex.</p>
-            <div class="masthead__meta">
-                <span>Generation III</span>
-                <span class="dot">·</span>
-                <span>151 Species</span>
-                <span class="dot">·</span>
-                <span id="locale-count">Surveying locales…</span>
+    <main class="pokedex" aria-label="Kanto Pokédex">
+        <div class="deck">
+            <div class="lens" aria-hidden="true"></div>
+            <div class="leds" aria-hidden="true">
+                <span class="led led--r"></span>
+                <span class="led led--y"></span>
+                <span class="led led--g"></span>
             </div>
-        </header>
+            <div class="brand">
+                <div class="brand__name">WHERE IS <b>BULBASAUR</b>?</div>
+                <div class="brand__sub">Kanto Field Pokédex · FR / LG</div>
+            </div>
+        </div>
 
-        <div class="content">
-            <figure class="plate reveal reveal--2">
-                <div class="plate__frame">
-                    <svg id="map" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid meet"
-                        role="group" aria-label="Map of the Kanto region — select a locale">
+        <div class="screens">
+            <!-- Left screen: town map -->
+            <section class="screen">
+                <div class="screen__label">TOWN MAP · KANTO</div>
+                <div class="glass glass--map">
+                    <svg id="map" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid meet" role="group"
+                        aria-label="Map of the Kanto region — select a locale">
                         <image href="/static/Kanto.png" x="0" y="0" width="800" height="600" />
 
                         <!-- Pallet Town -->
@@ -624,46 +891,193 @@
                             ry="5" />
                     </svg>
                 </div>
-                <figcaption class="plate__caption">
-                    <span class="plate__no">Plate I</span>
-                    <span>The Kanto Region — select a locale to survey its wild Pokémon.</span>
-                </figcaption>
-            </figure>
+            </section>
 
-            <section class="survey reveal reveal--3" aria-live="polite">
-                <header class="survey__head">
-                    <p class="kicker survey__kicker">The Survey</p>
-                    <h2 class="survey__title" id="location-title">Choose a locale</h2>
-                    <p class="survey__count" id="survey-count"></p>
-                </header>
-                <div class="survey__body" id="results">
-                    <p class="prose-empty">Select a locale on the plate to reveal which Pokémon have been
-                        recorded there.</p>
+            <!-- Right screen: data / summary -->
+            <section class="screen">
+                <div class="screen__label" id="screen-label">POKéDEX</div>
+                <div class="glass glass--scroll" id="data-glass" aria-live="polite">
+                    <div class="pad">
+                        <p class="prompt">▶ SELECT A LOCALE<br>ON THE MAP<br><span class="blink">_</span></p>
+                    </div>
                 </div>
             </section>
         </div>
 
-        <footer class="colophon">
-            <span class="colophon__mark">Field Notes</span>
-            <p>The three starters — Bulbasaur, Charmander and Squirtle — are issued by Professor Oak in
-                Pallet Town and are catalogued under “Unknown,” so they do not appear on the plate. Only
-                wild encounters are surveyed here.</p>
-        </footer>
-    </div>
+        <div class="controls">
+            <div class="dpad" aria-hidden="true"></div>
+            <div class="btn-cluster" aria-hidden="true">
+                <span class="btn btn--b pixel">B</span>
+                <span class="btn btn--a pixel">A</span>
+            </div>
+            <div class="controls__meta">GEN III · 151 SPECIES · <span id="locale-count">…</span></div>
+        </div>
+    </main>
 
     <script>
+        const TYPE_COLORS = {
+            normal: '#9099a1', fire: '#e8743b', water: '#4d90d5', electric: '#f3d23b',
+            grass: '#63bb5b', ice: '#75d0c1', fighting: '#cb5f48', poison: '#a34cb8',
+            ground: '#d97845', flying: '#8fa8dd', psychic: '#f66f71', bug: '#90c12c',
+            rock: '#c7b78b', ghost: '#5269ad', dragon: '#0b6dc3', dark: '#5a5366',
+            steel: '#5a8ea1', fairy: '#ec8fe6'
+        };
+        const STAT_LABEL = {
+            'hp': 'HP', 'attack': 'ATK', 'defense': 'DEF',
+            'special-attack': 'SP.A', 'special-defense': 'SP.D', 'speed': 'SPD'
+        };
+
         const regions = document.querySelectorAll('.region');
-        const resultsDiv = document.getElementById('results');
-        const locationTitle = document.getElementById('location-title');
-        const surveyCount = document.getElementById('survey-count');
+        const dataGlass = document.getElementById('data-glass');
+        const screenLabel = document.getElementById('screen-label');
 
-        const padDex = n => (n === null || n === undefined) ? '—' : String(n).padStart(3, '0');
+        const apiCache = {};
+        let lastLocation = null;
+        let lastPokemons = [];
 
-        function setActive(region, location) {
+        const pad3 = n => (n === null || n === undefined || n === '') ? '---' : String(n).padStart(3, '0');
+        const escapeHtml = s => String(s).replace(/[&<>"']/g,
+            c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+        function tag(exclusive) {
+            if (exclusive === 'FR') return '<b class="mini mini--fr">FR</b>';
+            if (exclusive === 'LG') return '<b class="mini mini--lg">LG</b>';
+            return '';
+        }
+
+        /* ————— Location list ————— */
+        function renderList(pokemons, location) {
+            lastLocation = location;
+            lastPokemons = pokemons;
+            screenLabel.textContent = location ? location.toUpperCase() : 'POKéDEX';
+
+            const rows = pokemons.map(p => `
+                <li>
+                    <button class="entry" data-name="${escapeHtml(p.name)}" data-dex="${p.dex_number ?? ''}">
+                        <span class="entry__no">${pad3(p.dex_number)}</span>
+                        <span class="entry__name">${escapeHtml(p.name)}</span>
+                        ${tag(p.exclusive)}
+                        <span class="entry__go">▸</span>
+                    </button>
+                </li>`).join('');
+
+            dataGlass.innerHTML = `
+                <div class="pad">
+                    <div class="data-head">
+                        <span class="data-head__title">${escapeHtml(location)}</span>
+                        <span class="data-head__count">${pokemons.length} seen</span>
+                    </div>
+                    <ol class="entries">${rows}</ol>
+                </div>`;
+        }
+
+        /* ————— Fetch a Pokémon's rich data from PokéAPI ————— */
+        function cleanFlavor(entries) {
+            const en = (entries || []).filter(e => e.language && e.language.name === 'en');
+            const pick = en.find(e => e.version && e.version.name === 'firered')
+                || en.find(e => e.version && e.version.name === 'leafgreen')
+                || en[0];
+            return pick ? pick.flavor_text.replace(/[\n\f\r­]/g, ' ').replace(/\s+/g, ' ').trim() : '';
+        }
+
+        async function fetchApi(dex) {
+            if (!dex) return null;
+            if (apiCache[dex]) return apiCache[dex];
+            try {
+                const [p, s] = await Promise.all([
+                    fetch(`https://pokeapi.co/api/v2/pokemon/${dex}`).then(r => r.ok ? r.json() : Promise.reject()),
+                    fetch(`https://pokeapi.co/api/v2/pokemon-species/${dex}`).then(r => r.ok ? r.json() : Promise.reject())
+                ]);
+                const data = {
+                    sprite: (p.sprites && p.sprites.front_default) || null,
+                    types: p.types.map(t => t.type.name),
+                    height: p.height, weight: p.weight,
+                    stats: p.stats.map(st => ({ name: st.stat.name, base: st.base_stat })),
+                    genus: (s.genera.find(g => g.language.name === 'en') || {}).genus || '',
+                    flavor: cleanFlavor(s.flavor_text_entries)
+                };
+                apiCache[dex] = data;
+                return data;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        /* ————— Summary / detail view ————— */
+        async function openDetail(name, dex) {
+            screenLabel.textContent = 'DATA · ' + name.toUpperCase();
+            dataGlass.innerHTML = `<div class="pad"><p class="prompt">◌ SCANNING<span class="blink">…</span></p></div>`;
+
+            const [detail, api] = await Promise.all([
+                fetch(`/api/pokemon/detail/${encodeURIComponent(name)}`).then(r => r.ok ? r.json() : null),
+                fetchApi(dex)
+            ]);
+
+            renderDetail(name, dex, detail, api);
+            dataGlass.scrollTop = 0;
+        }
+
+        function renderDetail(name, dex, detail, api) {
+            const sprite = api && api.sprite
+                ? `<img src="${api.sprite}" alt="${escapeHtml(name)}">`
+                : `<div class="detail__nosignal">NO<br>SIGNAL</div>`;
+
+            const types = api && api.types.length
+                ? api.types.map(t => `<span class="type" style="background:${TYPE_COLORS[t] || '#777'}">${t.toUpperCase()}</span>`).join('')
+                : '';
+
+            const ht = api ? (api.height / 10).toFixed(1) + ' m' : '—';
+            const wt = api ? (api.weight / 10).toFixed(1) + ' kg' : '—';
+            const flavor = (api && api.flavor)
+                || 'No entry on file — the Pokédex could not reach the national database.';
+
+            const stats = api && api.stats.length
+                ? `<div class="stats">${api.stats.map(s => {
+                    const pct = Math.min(100, Math.round(s.base / 180 * 100));
+                    return `<div class="stat"><span class="stat__k">${STAT_LABEL[s.name] || s.name}</span>`
+                        + `<span class="stat__bar"><span style="width:${pct}%"></span></span>`
+                        + `<span class="stat__v">${s.base}</span></div>`;
+                }).join('')}</div>` : '';
+
+            const locList = (detail && detail.locations) || [];
+            const shown = locList.slice(0, 12);
+            const more = locList.length - shown.length;
+            const found = locList.length
+                ? `<div class="detail__found"><span class="detail__found-label">◈ FOUND IN</span>
+                     <ul>${shown.map(l => `<li>${escapeHtml(l.location)}${tag(l.exclusive)}</li>`).join('')}
+                     ${more > 0 ? `<li class="detail__more">+${more} more</li>` : ''}</ul></div>`
+                : '';
+
+            const note = detail && detail.comments
+                ? `<p class="detail__note"><span class="detail__note-label">✦ NOTE</span>${escapeHtml(detail.comments)}</p>`
+                : '';
+
+            dataGlass.innerHTML = `
+                <div class="pad">
+                    <button class="back">◄ BACK</button>
+                    <div class="detail__top">
+                        <div class="detail__sprite">${sprite}</div>
+                        <div class="detail__id">
+                            <div class="detail__no">No. ${pad3(dex)}</div>
+                            <h2 class="detail__name">${escapeHtml(name)}</h2>
+                            <div class="detail__genus">${escapeHtml(api && api.genus || 'Unknown Pokémon')}</div>
+                            <div class="types">${types}</div>
+                        </div>
+                    </div>
+                    <div class="detail__dims"><span><b>HT</b> ${ht}</span><span><b>WT</b> ${wt}</span></div>
+                    <p class="detail__flavor">${escapeHtml(flavor)}</p>
+                    ${stats}
+                    ${found}
+                    ${note}
+                </div>`;
+        }
+
+        /* ————— Map interaction ————— */
+        async function selectLocation(region) {
+            const location = region.getAttribute('data-location');
             const diglettCaves = Array.from(regions)
                 .filter(r => r.getAttribute('data-location') === "Diglett's Cave");
 
-            // Paired special case: both Diglett's Cave entrances light up together.
             if (location === "Diglett's Cave") {
                 regions.forEach(r => {
                     if (r.getAttribute('data-location') !== "Diglett's Cave") r.classList.remove('active');
@@ -674,66 +1088,33 @@
                 regions.forEach(r => r.classList.remove('active'));
                 region.classList.add('active');
             }
-        }
 
-        function renderState(html) {
-            resultsDiv.innerHTML = html;
-        }
-
-        async function selectLocation(region) {
-            const location = region.getAttribute('data-location');
-            setActive(region, location);
-
-            locationTitle.textContent = location;
-            surveyCount.textContent = '';
-            renderState('<p class="prose-loading">Consulting the Pokédex…</p>');
+            screenLabel.textContent = location.toUpperCase();
+            dataGlass.innerHTML = `<div class="pad"><p class="prompt">◌ LOADING<span class="blink">…</span></p></div>`;
 
             try {
-                const response = await fetch(`/api/pokemon/${encodeURIComponent(location)}`);
-
-                if (!response.ok) {
-                    renderState(`<p class="prose-error">No Pokémon have been recorded at ${location}.</p>`);
+                const res = await fetch(`/api/pokemon/${encodeURIComponent(location)}`);
+                if (!res.ok) {
+                    dataGlass.innerHTML = `<div class="pad"><p class="error">NO DATA — no Pokémon recorded at ${escapeHtml(location)}.</p></div>`;
                     return;
                 }
-
-                const pokemons = await response.json();
-
+                const pokemons = await res.json();
                 if (!Array.isArray(pokemons) || pokemons.length === 0) {
-                    renderState(`<p class="prose-error">No Pokémon have been recorded at ${location}.</p>`);
+                    dataGlass.innerHTML = `<div class="pad"><p class="error">NO DATA — no Pokémon recorded at ${escapeHtml(location)}.</p></div>`;
                     return;
                 }
-
-                surveyCount.textContent =
-                    `${pokemons.length} ${pokemons.length === 1 ? 'species' : 'species'} recorded`;
-
-                let html = '<ol class="entries">';
-                pokemons.forEach(p => {
-                    let tag = '';
-                    if (p.exclusive === 'FR') tag = '<span class="entry__tag entry__tag--fr">FireRed</span>';
-                    else if (p.exclusive === 'LG') tag = '<span class="entry__tag entry__tag--lg">LeafGreen</span>';
-                    const name = (p.name === null || p.name === undefined) ? '—' : p.name;
-                    html += `
-                        <li class="entry">
-                            <span class="entry__no">No. ${padDex(p.dex_number)}</span>
-                            <span class="entry__name">${name}</span>
-                            ${tag}
-                        </li>`;
-                });
-                html += '</ol>';
-                renderState(html);
-            } catch (error) {
-                renderState(`<p class="prose-error">Unable to reach the Pokédex — ${error.message}.</p>`);
+                renderList(pokemons, location);
+            } catch (err) {
+                dataGlass.innerHTML = `<div class="pad"><p class="error">SIGNAL LOST — ${escapeHtml(err.message)}</p></div>`;
             }
         }
 
         regions.forEach(region => {
-            // Accessibility: make each hotspot a real, keyboard-operable control.
             region.setAttribute('role', 'button');
             region.setAttribute('tabindex', '0');
             region.setAttribute('aria-label', region.getAttribute('data-location'));
-
             region.addEventListener('click', () => selectLocation(region));
-            region.addEventListener('keydown', (e) => {
+            region.addEventListener('keydown', e => {
                 if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
                     selectLocation(region);
@@ -741,24 +1122,30 @@
             });
         });
 
-        // Populate the masthead locale count from the live database.
+        // Delegate clicks inside the data screen (entries + back button).
+        dataGlass.addEventListener('click', e => {
+            if (e.target.closest('.back')) {
+                if (lastLocation) renderList(lastPokemons, lastLocation);
+                return;
+            }
+            const entry = e.target.closest('.entry');
+            if (entry) {
+                openDetail(entry.dataset.name, entry.dataset.dex ? parseInt(entry.dataset.dex, 10) : null);
+            }
+        });
+
+        // Live locale count in the footer.
         (async () => {
             const el = document.getElementById('locale-count');
             try {
                 const res = await fetch('/api/locations');
-                if (!res.ok) throw new Error('unavailable');
                 const locations = await res.json();
-                const catalogued = locations.filter(l => l && l !== 'Unknown').length;
-                el.textContent = `${catalogued} Catalogued Locales`;
+                const n = locations.filter(l => l && l !== 'Unknown').length;
+                el.textContent = `${n} LOCALES`;
             } catch {
-                el.textContent = 'Kanto & the Sevii Isles';
+                el.textContent = 'KANTO';
             }
         })();
-
-        // Orchestrated load reveal.
-        requestAnimationFrame(() => {
-            document.querySelectorAll('.reveal').forEach(el => el.classList.add('is-in'));
-        });
     </script>
 </body>
 
