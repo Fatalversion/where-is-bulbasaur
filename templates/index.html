@@ -710,6 +710,22 @@
             text-align: right;
         }
 
+        .controls__meta .credit {
+            font-size: 0.95rem;
+            margin-top: 0.2rem;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .controls__meta .credit a {
+            color: var(--gold);
+            text-decoration: none;
+        }
+
+        .controls__meta .credit a:hover,
+        .controls__meta .credit a:focus-visible {
+            text-decoration: underline;
+        }
+
         @media (prefers-reduced-motion: reduce) {
 
             .region,
@@ -910,7 +926,11 @@
                 <span class="btn btn--b pixel">B</span>
                 <span class="btn btn--a pixel">A</span>
             </div>
-            <div class="controls__meta">GEN III · 151 SPECIES · <span id="locale-count">…</span></div>
+            <div class="controls__meta">
+                <div>GEN III · 151 POKÉMON</div>
+                <div class="credit">Data powered by <a href="https://pokeapi.co" target="_blank"
+                        rel="noopener">PokéAPI</a></div>
+            </div>
         </div>
     </main>
 
@@ -1133,19 +1153,6 @@
                 openDetail(entry.dataset.name, entry.dataset.dex ? parseInt(entry.dataset.dex, 10) : null);
             }
         });
-
-        // Live locale count in the footer.
-        (async () => {
-            const el = document.getElementById('locale-count');
-            try {
-                const res = await fetch('/api/locations');
-                const locations = await res.json();
-                const n = locations.filter(l => l && l !== 'Unknown').length;
-                el.textContent = `${n} LOCALES`;
-            } catch {
-                el.textContent = 'KANTO';
-            }
-        })();
     </script>
 </body>
 
