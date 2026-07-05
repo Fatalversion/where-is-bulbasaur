@@ -1,4 +1,4 @@
-from flask import Flask, render_template, jsonify
+from flask import Flask, render_template, jsonify, request
 import os
 import threading
 import pandas as pd
@@ -79,9 +79,16 @@ def get_locations():
     return jsonify(locations)
 
 
-@app.route('/api/pokemon/<location>')
-def get_pokemon(location):
-    """Fetch Pokémon for a given location."""
+@app.route('/api/pokemon')
+def get_pokemon():
+    """Fetch Pokémon for a given location.
+
+    The location arrives as a query string (``?location=...``) rather than a
+    path segment, so names containing spaces or other special characters
+    survive hosts that mishandle percent-encoded path segments (e.g. Vercel
+    returns an empty 404 for ``%20`` in a path).
+    """
+    location = request.args.get('location', '')
     df = _get_db_df()
     pokemons = get_pokemon_by_location(location, df=df)
     # Drop rows with no name (e.g. a leading blank row that forward-fill
@@ -104,9 +111,10 @@ def get_pokemon(location):
     return jsonify(result)
 
 
-@app.route('/api/pokemon/detail/<name>')
-def get_pokemon_summary(name):
-    """Return an aggregated summary for a single Pokémon by name."""
+@app.route('/api/pokemon/detail')
+def get_pokemon_summary():
+    """Return an aggregated summary for a single Pokémon (``?name=...``)."""
+    name = request.args.get('name', '')
     df = _get_db_df()
     detail = get_pokemon_detail(name, df=df)
     if detail is None:
