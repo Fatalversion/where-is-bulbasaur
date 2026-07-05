@@ -541,6 +541,24 @@
             font-weight: normal;
         }
 
+        .detail__catch {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 0.5rem 0.7rem;
+            margin: 0.7rem 0 0.2rem;
+            font-size: 1.4rem;
+            letter-spacing: 0.03em;
+            color: var(--screen-ink);
+        }
+
+        .detail__catch-label {
+            font-family: var(--font-pixel);
+            font-size: 0.55rem;
+            color: #4a5c3d;
+            white-space: nowrap;
+        }
+
         .detail__flavor {
             font-size: 1.45rem;
             line-height: 1.25;
@@ -980,13 +998,40 @@
             return pick ? pick.flavor_text.replace(/[\n\f\r­]/g, ' ').replace(/\s+/g, ' ').trim() : '';
         }
 
+        // Derive friendly FireRed/LeafGreen catch methods from PokéAPI encounters.
+        function catchMethods(encounters) {
+            const raw = new Set();
+            (encounters || []).forEach(e => {
+                (e.version_details || []).forEach(v => {
+                    if (v.version && (v.version.name === 'firered' || v.version.name === 'leafgreen')) {
+                        (v.encounter_details || []).forEach(d => {
+                            if (d.method && d.method.name) raw.add(d.method.name);
+                        });
+                    }
+                });
+            });
+            const friendly = [];
+            const add = m => { if (!friendly.includes(m)) friendly.push(m); };
+            raw.forEach(m => {
+                if (m.includes('rod')) add('Fishing');
+                else if (m === 'surf') add('Surfing');
+                else if (m === 'walk') add('Walking in tall grass');
+                else if (m === 'rock-smash') add('Rock Smash');
+                else if (m === 'headbutt') add('Headbutt');
+                else if (m.startsWith('gift')) add('Gift');
+                else add(m.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase()));
+            });
+            return friendly;
+        }
+
         async function fetchApi(dex) {
             if (!dex) return null;
             if (apiCache[dex]) return apiCache[dex];
             try {
-                const [p, s] = await Promise.all([
+                const [p, s, enc] = await Promise.all([
                     fetch(`https://pokeapi.co/api/v2/pokemon/${dex}`).then(r => r.ok ? r.json() : Promise.reject()),
-                    fetch(`https://pokeapi.co/api/v2/pokemon-species/${dex}`).then(r => r.ok ? r.json() : Promise.reject())
+                    fetch(`https://pokeapi.co/api/v2/pokemon-species/${dex}`).then(r => r.ok ? r.json() : Promise.reject()),
+                    fetch(`https://pokeapi.co/api/v2/pokemon/${dex}/encounters`).then(r => r.ok ? r.json() : []).catch(() => [])
                 ]);
                 const data = {
                     sprite: (p.sprites && p.sprites.front_default) || null,
@@ -994,7 +1039,8 @@
                     height: p.height, weight: p.weight,
                     stats: p.stats.map(st => ({ name: st.stat.name, base: st.base_stat })),
                     genus: (s.genera.find(g => g.language.name === 'en') || {}).genus || '',
-                    flavor: cleanFlavor(s.flavor_text_entries)
+                    flavor: cleanFlavor(s.flavor_text_entries),
+                    methods: catchMethods(enc)
                 };
                 apiCache[dex] = data;
                 return data;
@@ -1052,6 +1098,10 @@
                 ? `<p class="detail__note"><span class="detail__note-label">✦ NOTE</span>${escapeHtml(detail.comments)}</p>`
                 : '';
 
+            const howto = api && api.methods && api.methods.length
+                ? `<div class="detail__catch"><span class="detail__catch-label">✦ HOW TO CATCH</span><span>${escapeHtml(api.methods.join('  /  '))}</span></div>`
+                : '';
+
             dataGlass.innerHTML = `
                 <div class="pad">
                     <button class="back">◄ BACK</button>
@@ -1065,6 +1115,7 @@
                         </div>
                     </div>
                     <div class="detail__dims"><span><b>HT</b> ${ht}</span><span><b>WT</b> ${wt}</span></div>
+                    ${howto}
                     <p class="detail__flavor">${escapeHtml(flavor)}</p>
                     ${stats}
                     ${found}
