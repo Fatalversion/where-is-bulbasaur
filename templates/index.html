@@ -46,6 +46,10 @@
             box-sizing: border-box;
         }
 
+        [hidden] {
+            display: none !important;
+        }
+
         body {
             font-family: var(--font-screen);
             background-color: #202226;
@@ -164,6 +168,44 @@
             margin-top: 0.25rem;
         }
 
+        /* MAP / DEX mode switch */
+        .mode-toggle {
+            display: inline-flex;
+            gap: 5px;
+        }
+
+        .mode-tab {
+            font-family: var(--font-pixel);
+            font-size: clamp(0.5rem, 1vw, 0.6rem);
+            letter-spacing: 0.04em;
+            color: rgba(255, 255, 255, 0.6);
+            background: rgba(0, 0, 0, 0.28);
+            border: 2px solid var(--red-edge);
+            border-radius: 3px;
+            padding: 0.55em 0.75em;
+            cursor: pointer;
+        }
+
+        .mode-tab:hover {
+            color: #fff;
+        }
+
+        .mode-tab.is-on {
+            background: var(--gold);
+            color: #4a2f00;
+            border-color: var(--gold);
+        }
+
+        /* Active row in the dex roster */
+        .entry.is-active {
+            background: var(--screen-ink);
+            color: var(--screen);
+        }
+
+        .entry.is-active .entry__no {
+            color: var(--screen-lo);
+        }
+
         /* ————— Screens ————— */
         .screens {
             display: grid;
@@ -224,7 +266,7 @@
 
         .glass {
             position: relative;
-            flex: 1;
+            flex: none;
             height: clamp(360px, 54vh, 560px);
             background: linear-gradient(180deg, var(--screen) 0%, var(--screen-lo) 100%);
             border: 3px solid var(--screen-frame);
@@ -730,6 +772,10 @@
                 <span class="led led--y"></span>
                 <span class="led led--g"></span>
             </div>
+            <div class="mode-toggle" role="tablist" aria-label="View mode">
+                <button class="mode-tab is-on" data-mode="map" type="button">MAP</button>
+                <button class="mode-tab" data-mode="dex" type="button">DEX</button>
+            </div>
             <div class="brand">
                 <div class="brand__name">WHERE IS <b>BULBASAUR</b>?</div>
                 <div class="brand__sub">Kanto Field Pokédex · FR / LG</div>
@@ -739,8 +785,8 @@
         <div class="screens">
             <!-- Left screen: town map -->
             <section class="screen">
-                <div class="screen__label">TOWN MAP · KANTO</div>
-                <div class="glass glass--map">
+                <div class="screen__label" id="left-label">TOWN MAP · KANTO</div>
+                <div class="glass glass--map" id="map-glass">
                     <svg id="map" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid meet" role="group"
                         aria-label="Map of the Kanto region — select a locale">
                         <image href="/static/Kanto.png" x="0" y="0" width="800" height="600" />
@@ -891,6 +937,7 @@
                             ry="5" />
                     </svg>
                 </div>
+                <div class="glass glass--scroll" id="dex-glass" hidden></div>
             </section>
 
             <!-- Right screen: data / summary -->
@@ -1004,7 +1051,7 @@
         }
 
         /* ————— Summary / detail view ————— */
-        async function openDetail(name, dex) {
+        async function openDetail(name, dex, back = true) {
             screenLabel.textContent = 'DATA · ' + name.toUpperCase();
             dataGlass.innerHTML = `<div class="pad"><p class="prompt">◌ SCANNING<span class="blink">…</span></p></div>`;
 
@@ -1013,11 +1060,11 @@
                 fetchApi(dex)
             ]);
 
-            renderDetail(name, dex, detail, api);
+            renderDetail(name, dex, detail, api, back);
             dataGlass.scrollTop = 0;
         }
 
-        function renderDetail(name, dex, detail, api) {
+        function renderDetail(name, dex, detail, api, back = true) {
             const sprite = api && api.sprite
                 ? `<img src="${api.sprite}" alt="${escapeHtml(name)}">`
                 : `<div class="detail__nosignal">NO<br>SIGNAL</div>`;
@@ -1052,9 +1099,10 @@
                 ? `<p class="detail__note"><span class="detail__note-label">✦ NOTE</span>${escapeHtml(detail.comments)}</p>`
                 : '';
 
+            const backBtn = back ? '<button class="back">◄ BACK</button>' : '';
             dataGlass.innerHTML = `
                 <div class="pad">
-                    <button class="back">◄ BACK</button>
+                    ${backBtn}
                     <div class="detail__top">
                         <div class="detail__sprite">${sprite}</div>
                         <div class="detail__id">
@@ -1071,6 +1119,85 @@
                     ${note}
                 </div>`;
         }
+
+        /* ————— National Dex mode ————— */
+        const leftLabel = document.getElementById('left-label');
+        const mapGlass = document.getElementById('map-glass');
+        const dexGlass = document.getElementById('dex-glass');
+        let dexRoster = null;
+        let activeDex = null;
+
+        async function loadDexRoster() {
+            if (dexRoster) return dexRoster;
+            const res = await fetch('/api/pokedex');
+            if (!res.ok) throw new Error('dex unavailable');
+            dexRoster = await res.json();
+            return dexRoster;
+        }
+
+        function renderDexRoster() {
+            const rows = dexRoster.map(p => `
+                <li>
+                    <button class="entry dex-entry${p.dex_number === activeDex ? ' is-active' : ''}"
+                            data-name="${escapeHtml(p.name)}" data-dex="${p.dex_number}">
+                        <span class="entry__no">${pad3(p.dex_number)}</span>
+                        <span class="entry__name">${escapeHtml(p.name)}</span>
+                        <span class="entry__go">▸</span>
+                    </button>
+                </li>`).join('');
+            dexGlass.innerHTML = `<div class="pad"><ol class="entries">${rows}</ol></div>`;
+        }
+
+        async function selectDex(name, dex) {
+            activeDex = dex;
+            dexGlass.querySelectorAll('.dex-entry').forEach(el =>
+                el.classList.toggle('is-active', parseInt(el.dataset.dex, 10) === dex));
+            const active = dexGlass.querySelector('.is-active');
+            if (active) active.scrollIntoView({ block: 'nearest' });
+            await openDetail(name, dex, false);
+        }
+
+        async function setMode(mode) {
+            document.querySelectorAll('.mode-tab').forEach(t =>
+                t.classList.toggle('is-on', t.dataset.mode === mode));
+
+            if (mode === 'dex') {
+                leftLabel.textContent = 'NATIONAL DEX · 151';
+                mapGlass.hidden = true;
+                dexGlass.hidden = false;
+                if (!dexRoster) {
+                    dexGlass.innerHTML = `<div class="pad"><p class="prompt">◌ LOADING<span class="blink">…</span></p></div>`;
+                    try {
+                        await loadDexRoster();
+                    } catch {
+                        dexGlass.innerHTML = `<div class="pad"><p class="error">SIGNAL LOST — could not load the dex.</p></div>`;
+                        return;
+                    }
+                }
+                if (activeDex === null) activeDex = dexRoster[0].dex_number;
+                renderDexRoster();
+                const cur = dexRoster.find(p => p.dex_number === activeDex) || dexRoster[0];
+                selectDex(cur.name, cur.dex_number);
+            } else {
+                leftLabel.textContent = 'TOWN MAP · KANTO';
+                dexGlass.hidden = true;
+                mapGlass.hidden = false;
+                if (lastLocation) {
+                    renderList(lastPokemons, lastLocation);
+                } else {
+                    screenLabel.textContent = 'POKéDEX';
+                    dataGlass.innerHTML = `<div class="pad"><p class="prompt">▶ SELECT A LOCALE<br>ON THE MAP<br><span class="blink">_</span></p></div>`;
+                }
+            }
+        }
+
+        document.querySelectorAll('.mode-tab').forEach(tab =>
+            tab.addEventListener('click', () => setMode(tab.dataset.mode)));
+
+        dexGlass.addEventListener('click', e => {
+            const entry = e.target.closest('.dex-entry');
+            if (entry) selectDex(entry.dataset.name, parseInt(entry.dataset.dex, 10));
+        });
 
         /* ————— Map interaction ————— */
         async function selectLocation(region) {
